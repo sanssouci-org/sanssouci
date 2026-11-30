@@ -56,7 +56,7 @@ get_thresholds <- function(object) UseMethod("get_thresholds")
 #' @param object An object of class `sanssouci_data`
 #' @export
 get_thresholds.ref_family_kfwer <- function(object) {
-  object$p_values
+  object$thr
 }
 
 get_templates <- function(object) UseMethod("get_templates")
@@ -81,13 +81,13 @@ fit_kfwer <- function(object, alpha, method, ...) UseMethod("fit_kfwer")
 #' @param method A character value:
 #'
 #'   - `"Simes"`: the Simes reference family (Goeman and Solari, 2011)
-#'   
+#'
 #'   - `"lambda-calibration"`: calibration method of Blanchard et al. (2020).
-#'   
-#'   - `"Heterogeneous Simes"`: not implemented yet. 
+#'
+#'   - `"Heterogeneous Simes"`: not implemented yet.
 #' @param n_permutatitons An integer value, the number of permutations to be
 #'   performed for lambda-calibration. Defaults to 1000.
-#' @param K An integer value in `[1,n_hypotheses]`, the size of the template. 
+#' @param K An integer value in `[1,n_hypotheses]`, the size of the template.
 #'   Defaults to `n_hypotheses`, the total number of hypotheses.
 #' @param template A character value, the name of a threshold family:
 #'
@@ -118,30 +118,31 @@ fit_kfwer <- function(object, alpha, method, ...) UseMethod("fit_kfwer")
 #' table(groups)
 #' a <- new_sanssouci_data(Y = expr_ALL, X = groups)
 #'
-#' res <- fit_kfwer(a, alpha = 0.1, method = "Simes")
-#' res <- fit_kfwer(a, alpha = 0.1, method = "lambda-calibration", step_down = TRUE)
-fit_kfwer.sanssouci_data <- function(object, 
+#' res <- fit_kfwer(object = a, alpha = 0.1, method = "Simes")
+#' res <- fit_kfwer(a, alpha = 0.1, method = "lambda-calibration",
+#'                   step_down = TRUE)
+fit_kfwer.sanssouci_data <- function(object,
                                      alpha,
                                      method = c(
                                        "Simes",
                                        "lambda-calibration",
                                        "Heterogeneous Simes"
                                      ),
-                                     adapt = FALSE, 
+                                     adapt = FALSE,
                                      step_down = FALSE,
                                      n_permutations = NULL,
                                      K = get_n_hyp(object),
                                      template = c("Simes", "Beta", "Oracle",
                                                   "Notip"),
-                                     p_cdfs = NULL, 
+                                     p_cdfs = NULL,
                                      max_step_down = 10L,
                                      verbose = FALSE) {
   method <- match.arg(method)
   template <- match.arg(template)
-  
+
   print(method)
   print(template)
-  
+
   if (mode(alpha) != "numeric" || alpha < 0 || alpha > 1) {
     stop("Argument 'alpha' should be a numeric value in [0,1]")
   }
@@ -149,85 +150,85 @@ fit_kfwer.sanssouci_data <- function(object,
     message("'p_cdfs' only used for method 'Heterogeneous Simes'.")
     p_cdfs <- NULL
   }
-  
+
   if (!step_down) {
     max_step_down <- 0L
   }
-  
+
   p_values <- get_p_values(object)
-  
+
   m <- get_n_hyp(object)
-  
-  
-  
-  if (method == "simes") {
-    
+
+
+
+  if (method == "Simes") {
+
     if (!is.null(n_permutations) && n_permutations != 0) {
       warning(
-        "'n_permutations' is not used for method = 'simes'.",
+        "'n_permutations' is not used for method = 'Simes'.",
         "To performe calibration, please use",
-        "method = 'lambdacalibration'"
+        "method = 'lambda-calibration'"
       )
       n_permutations <- NULL
     }
-    
+
     if ( template != "Simes") {
-      message("With method = 'simes', template is set to 'Simes'")
+      message("With method = 'Simes', template is set to 'Simes'")
       template <- "Simes"
     }
-    
-    
+
+
     if (K != m) {
-      message("For the method = 'simes', K is set to m.")
+      message("For the method = 'Simes', K is set to m.")
       K <- m
     }
-    
+
     if (!adapt && !step_down) {
       hat_m <- m
     } else {
       ## todo
       hat_m <- m
     }
-    
+
     thr <- simes$t(alpha, 1:hat_m, hat_m)
-    lambda <- NULL # ou ici alpha ?
-  } else if (method == "lambdacalibration") {
+    lambda <- alpha # ou ici alpha ?
+  } else if (method == "lambda-calibration") {
     ## check parameters
     if (template == "notip") {
       stop("'notip' template is not currently implemented. Come back soon ;)")
     }
-    
+
     row_test_fun <- get_test_fun(object)
     if (is.null(row_test_fun)) {
       stop(
         "Test function must be refered in new_sanssouci_data",
         "to compute lambda calibration.",
-        "If you want method = 'lambdacalibration', please refer 'test' in",
+        "If you want method = 'lambda-calibration', please refer 'test' in",
         "new_sanssouci_data.",
-        "If you want to use your own p-values, please use method = 'simes'",
+        "If you want to use your own p-values, please use method = 'Simes'",
         "in fit_kfwer."
       )
     }
-    
+
     ## getter on object
     Y <- get_y(object)
     alternative <- object$alternative
     type <- get_test_type(object)
-    n_obs <- get_n_observations(object)
+    n_obs <- get_n_obs(object)
     groups <- get_groups_to_permute(object)
-    
-    
+
+
     ## core function
     if (!is.matrix(p_values)) {
       p_values <- matrix(p_values, nrow = 1)
       rownames(p_values) <- object$contrast_name # todo get_contrast_name ?
     }
-    
+
     if (template %in% c("Simes", "Beta")) {
       if(is.null(n_permutations)){
         n_permutations <- 1000
-        message("for lambadacalibration, if _n_permutations is null, then ",
-                "n_permutations is set to 1000 by default")
+        message("For lambada-calibration, if n_permutations is null, then ",
+                "n_permutations is set to 1000 by default.")
       }
       if (n_permutations > 0) {
         t0 <- Sys.time()
@@ -255,7 +256,7 @@ fit_kfwer.sanssouci_data <- function(object,
           alternative = alternative,
           max_batch_size = 1e6, m = m
         )
-        
+
         if (verbose) {
           dt <- Sys.time() - t0
           cat("done (", format(dt), ")\n", sep = "")
@@ -271,11 +272,11 @@ fit_kfwer.sanssouci_data <- function(object,
           max_steps_down = max_step_down,
           piv_stat0 = NULL
         )
-        
+
         thr <- calib$thr
         lambda <- calib$lambda
         hat_m <- m
-        
+
         if (verbose) {
           dt <- Sys.time() - t0
           cat("done (", format(dt), ")\n", sep = "")
@@ -284,24 +285,24 @@ fit_kfwer.sanssouci_data <- function(object,
         if (template == "Beta" && K == m) {
           message("For the template = 'Beta',  we recommend choosing K < m.")
         }
-        
+
         if (!adapt && !step_down) {
           hat_m <- m
         } else {
           ## todo
           hat_m <- m
         }
-        
+
         obj_template <- switch(template,
                                "Simes" = simes,
                                "Beta" = beta
         )
-        
+
         thr <- obj_template$t(alpha, 1:hat_m, hat_m)
         lambda <- alpha
       }
     } else if (template == "Oracle"){
-      
+
       if(is.null(get_truth(object))){
         stop("Please provide truth in new_sanssouci_data.")
       }
@@ -312,20 +313,20 @@ fit_kfwer.sanssouci_data <- function(object,
   } else if (method == "Heterogeneous Simes") {
     stop("'Heterogeneous Simes' method not implemented yet")
   }
-  
+
   ## create object
   object <- new_ref_family_kfwer(
-    alpha = alpha, 
+    alpha = alpha,
     method = method,
-    adapt = adapt, 
+    adapt = adapt,
     step_down = step_down,
-    n_permutations = n_permutations, 
+    n_permutations = n_permutations,
     K = K,
-    template = template, 
+    template = template,
     p_cdfs = p_cdfs,
-    p_values = p_values, 
+    p_values = p_values,
     thr = thr,
-    hat_m0 = hat_m, 
+    hat_m0 = hat_m,
     lambda = lambda
   )
   return(object)

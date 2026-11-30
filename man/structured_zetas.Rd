@@ -10,7 +10,7 @@ structured_zetas(
   FUN,
   p_values,
   alpha,
-  stepdown = FALSE,
+  step_down = FALSE,
   verbose = FALSE,
   ...
 )
@@ -45,7 +45,7 @@ with \code{m} the highest element found in the vectors of \code{leaf_list}.}
 
 \item{alpha}{A target error level in \eqn{(0,1)}.}
 
-\item{stepdown}{A boolean, \code{FALSE} by default.
+\item{step_down}{A boolean, \code{FALSE} by default.
 Whether to use the step-down refinement to try to
 produce smaller \eqn{\zeta_k}'s, see Details.}
 

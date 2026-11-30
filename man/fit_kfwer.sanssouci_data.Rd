@@ -73,6 +73,7 @@ groups <- ifelse(colnames(expr_ALL) == "NEG", 0, 1)
 table(groups)
 a <- new_sanssouci_data(Y = expr_ALL, X = groups)
 
-res <- fit_kfwer(a, alpha = 0.1, method = "Simes")
-res <- fit_kfwer(a, alpha = 0.1, method = "lambda-calibration", step_down = TRUE)
+res <- fit_kfwer(object = a, alpha = 0.1, method = "Simes")
+res <- fit_kfwer(a, alpha = 0.1, method = "lambda-calibration",
+                  step_down = TRUE)
 }

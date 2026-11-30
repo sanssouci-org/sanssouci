@@ -35,32 +35,26 @@
 #' data(expr_ALL, package = "sanssouci.data")
 #' groups <- ifelse(colnames(expr_ALL) == "NEG", 0, 1)
 #' table(groups)
-#' a <- new_sanssouci_data(Y = expr_ALL, X = groups)
+#' a <- new_sanssouci_data(Y = expr_ALL, X = groups, test = row_welch_tests)
 #'
-#' res <- fit_kfwer(a, alpha = 0.1, method = "simes")
-#' predict(res)
-#'
-#' # idem for all possible subsets (sorted by p-value)
-#' bounds <- predict(res, all = TRUE)
-#' head(bounds)
-#'
-#' # post hoc bound on a subset
-#' S <- which(get_p_values(res) < 0.01)
-#' predict(res, S)
+#' res <- fit_kfwer(a, alpha = 0.1, method = "Simes")
+#' res <- fit_kfwer(a, alpha = 0.1, method = "lambda-calibration")
+#' res_pred <- predict(res, all = FALSE)
 predict.ref_family_kfwer <- function(object,
-                              S = seq_len(get_n_hyp(object)),
+                              S = seq_along(get_p_values(object)),
                               what = c("TP", "FDP"), all = FALSE,
-                              contrast_name = object$input$contrast_name, ...) {
+                              contrast_name = rownames(get_p_values(object)),
+                              ...) {
   # S should be size of D
-  if (!all(contrast_name %in% object$input$contrast_name)) {
-    stop("contrast_name must be in object$input$contrast_name")
+  if (!all(contrast_name %in% rownames(get_p_values(object)))) {
+    stop("contrast_name must be in rownames(get_p_values(object))")
   }
   p_values <- get_p_values(object)
   thr <- get_thresholds(object)
   lab <- get_templates(object)
 
   # If sansSouci object is two sample test (1 contrast) /struct (0 contrast)
-  if (length(object$input$contrast_name) <= 1) {
+  if (length(contrast_name) <= 1) {
     bounds <- posthoc_bound(p_values,
                             S = S, thr = thr, lab = lab,
                             what = what, all = all

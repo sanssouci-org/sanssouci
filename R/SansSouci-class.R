@@ -27,7 +27,7 @@ SansSouci <- function(Y, X = NULL, contrast = NULL, groups = NULL,
                       truth = NULL) {
   # Are the arguments present?
   signature <- c(!is.null(X), !is.null(contrast), !is.null(groups))
-  
+
   n <- ncol(Y)
   D <- nrow(Y)
 
@@ -389,6 +389,13 @@ generics::fit
 #'
 #' # confidence curve
 #' plot(res)
+#'
+#' data(expr_ALL, package = "sanssouci.data")
+#' groups <- ifelse(colnames(expr_ALL) == "NEG", 0, 1)
+#' table(groups)
+#' old_obj <- SansSouci(Y = expr_ALL, groups = groups)
+#'
+#' res_old <- fit(old_obj, alpha = 0.1, B = 0, row_test_fun = row_welch_tests)
 #'
 #' # confidence curve for a subset
 #' S <- which(get_p_values(res) < 0.1 & get_fold_changes(res) > 0.3)
