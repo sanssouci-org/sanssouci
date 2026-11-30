@@ -155,13 +155,10 @@ fit_kfwer.sanssouci_data <- function(object,
                                        "Notip"
                                      ),
                                      p_cdfs = NULL,
-                                     max_step_down = 10L,
+                                     max_step_down = ifelse(step_down, 10L, 0L),
                                      verbose = FALSE, ...) {
   method <- match.arg(method)
   template <- match.arg(template)
-
-  print(method)
-  print(template)
 
   if (mode(alpha) != "numeric" || alpha < 0 || alpha > 1) {
     stop("Argument 'alpha' should be a numeric value in [0,1]")
@@ -170,6 +167,7 @@ fit_kfwer.sanssouci_data <- function(object,
     message("'p_cdfs' only used for method 'Heterogeneous Simes'.")
     p_cdfs <- NULL
   }
+
 
   if (!step_down) {
     max_step_down <- 0L
@@ -215,6 +213,17 @@ fit_kfwer.sanssouci_data <- function(object,
     if (template == "Notip") {
       stop("'Notip' template is not currently implemented. Come back soon ;)")
     }
+    if (is.null(n_permutations)) {
+      n_permutations <- 1000
+      message(
+        "For lambada-calibration, if n_permutations is null, then ",
+        "n_permutations is set to 1000 by default."
+      )
+    }
+    if(!is.numeric(n_permutations) ||
+       (is.numeric(n_permutations) && n_permutations < 0)){
+      stop("n_permutations must be a positive integer")
+    }
 
     row_test_fun <- get_test_fun(object)
     if (is.null(row_test_fun)) {
@@ -242,14 +251,15 @@ fit_kfwer.sanssouci_data <- function(object,
       rownames(p_values) <- object$contrast_name # todo get_contrast_name ?
     }
 
+    if (template == "Beta" && K == m) {
+      message("For the template = 'Beta',  we recommend choosing K < m.")
+    }
+    if (template == "Simes" && K > m){
+      message("K does not need to be greater than m. K is set to", m, ".")
+    }
+
     if (template %in% c("Simes", "Beta")) {
-      if (is.null(n_permutations)) {
-        n_permutations <- 1000
-        message(
-          "For lambada-calibration, if n_permutations is null, then ",
-          "n_permutations is set to 1000 by default."
-        )
-      }
+
       if (n_permutations > 0) {
         t0 <- Sys.time()
         if (verbose) {
@@ -306,9 +316,7 @@ fit_kfwer.sanssouci_data <- function(object,
           cat("done (", format(dt), ")\n", sep = "")
         }
       } else if (n_permutations == 0) {
-        if (template == "Beta" && K == m) {
-          message("For the template = 'Beta',  we recommend choosing K < m.")
-        }
+
 
         if (!adapt && !step_down) {
           hat_m <- m
