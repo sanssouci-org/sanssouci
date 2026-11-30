@@ -1,5 +1,11 @@
 #' Set structure in `sanssouci_data` object
 #'
+#' @inheritParams set_struct.sanssouci_data
+#' @export
+set_struct <- function(object, ...) UseMethod("set_struct")
+
+#' Set structure in `sanssouci_data` object
+#'
 #' @param object A `sanssouci_data` object
 #' @param forest_structure TODO-GD ...
 #' @param leaf_list TODO-GD ...
@@ -103,7 +109,7 @@ method_to_function <- function(method){
 #'
 #' @inheritParams fit.sanssouci_data
 #' @export
-fit_structured <- function(object, alpha, method, ...) UseMethod("fit_kfwer")
+fit_structured <- function(object, alpha, method, ...) UseMethod("fit_structured")
 
 #' Fit Joint Error Rate with...
 #'

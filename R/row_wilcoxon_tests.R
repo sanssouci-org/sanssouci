@@ -15,12 +15,6 @@
 #' @param correct A logical indicating whether to apply continuity correction in
 #'   the normal approximation for the p-value.
 #'
-#' @return A list containing the following components:
-#'   \describe{
-#'     \item{statistic}{the value of the statistics}
-#'     \item{p_value}{the p-values for the tests}}
-#'
-#' @author Gilles Blanchard, Pierre Neuvial and Etienne Roquain
 #' @seealso wilcox.test
 #'
 #' @return A list containing the following components:

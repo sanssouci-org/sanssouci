@@ -4,7 +4,7 @@
 \alias{set_struct.sanssouci_data}
 \title{Set structure in \code{sanssouci_data} object}
 \usage{
-set_struct.sanssouci_data(
+\method{set_struct}{sanssouci_data}(
   object,
   forest_structure = NULL,
   leaf_list = NULL,
