@@ -13,6 +13,7 @@
 \alias{get_groups_to_permute.sanssouci_data}
 \alias{get_y.sanssouci_data}
 \alias{get_truth.sanssouci_data}
+\alias{get_fold_changes.sanssouci_data}
 \alias{print.sanssouci_data}
 \alias{fit.sanssouci_data}
 \title{\code{get_p_values}: get p-values}
@@ -40,6 +41,8 @@
 \method{get_y}{sanssouci_data}(object)
 
 \method{get_truth}{sanssouci_data}(object)
+
+\method{get_fold_changes}{sanssouci_data}(object)
 
 \method{print}{sanssouci_data}(x, ..., verbose = FALSE)
 

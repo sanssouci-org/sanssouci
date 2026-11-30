@@ -134,7 +134,7 @@ new_sanssouci_data <- function(Y = NULL,
         }
         test_fun <- row_lm_test_with_x_c
         fun_name <- "row_lm_test"
-        groups <- matrix(1:n, ncol = 1)
+        groups <- matrix(1:n_obs, ncol = 1)
 
       }
 
@@ -145,7 +145,15 @@ new_sanssouci_data <- function(Y = NULL,
 
       res_test <- test_fun(Y, groups, alternative = alternative)
       p_values <- res_test$p_value
+      if(is.vector(p_values)){
+        p_values <- matrix(p_values, nrow = 1)
+      }
+      rownames(p_values) <- contrast_name
       estimates <- res_test$estimate #foldchange info
+      if(is.vector(estimates)){
+        estimates <- matrix(estimates, nrow = 1)
+      }
+      rownames(estimates) <- contrast_name
 
 
     }
@@ -284,6 +292,18 @@ get_truth.sanssouci_data <- function(object) {
   object$truth
 }
 
+#' @describeIn all-generics Get fold changes
+#' @param object An object. See individual methods for specifics
+#' @export
+get_fold_changes <- function(object) UseMethod("get_fold_changes")
+
+#' @rdname sanssouci_data-methods
+#' @param object An object of class `sanssouci_data`
+#' @export
+get_fold_changes.sanssouci_data <- function(object) {
+  object$estimate
+}
+
 
 
 #' Print 'sanssouci_data' objects
@@ -331,15 +351,15 @@ invisible(object)
 #' @rdname sanssouci_data-methods
 #' @param object An object of class `sanssouci_data`
 #' @param alpha A numeric value in `[0,1]`, the target (JER) risk
-#' @param setting A character value, the considered setting for JER control. 
+#' @param setting A character value, the considered setting for JER control.
 #'   * `"kFWER"`: joint k-Family-Wise Error Rate control (Blanchard et al. 2020)
 #'   * `"level sets"`: not implemented yet.
 #'   * `"structured"`: structured hypotheses (Durand et al. 2020)
-#' @param method A character value, the method used to obtain JER control for a 
-#' given setting. See [fit_kfwer.sanssouci_data], [fit_levelsets.sanssouci_data] 
+#' @param method A character value, the method used to obtain JER control for a
+#' given setting. See [fit_kfwer.sanssouci_data], [fit_levelsets.sanssouci_data]
 #' and [fit_structured.sanssouci_data].
 #' @param adapt A boolean value. Not implemented yet.
-#' @param step_down A boolean value: should the step-down version of the 
+#' @param step_down A boolean value: should the step-down version of the
 #'   reference family be computed? Defaults to `FALSE`
 #' @references Blanchard, G., Neuvial, P., & Roquain, E. (2020).
 #' Post hoc confidence bounds on false positives using reference families.
@@ -354,11 +374,11 @@ fit.sanssouci_data <- function(object, alpha,
                                setting = c("kFWER", "level sets", "structured"),
                                method, adapt = FALSE,
                                step_down = FALSE, ...) {
-  
+
   if (mode(alpha) != "numeric" || alpha < 0 || alpha > 1) {
     stop("Argument 'alpha' should be a numeric value in [0,1]")
   }
-  
+
   setting <- match.arg(setting)
   if (setting == "kFWER") {
     ref_fam <- fit_kfwer(object, alpha = alpha, method = method,
@@ -366,11 +386,11 @@ fit.sanssouci_data <- function(object, alpha,
   } else if (setting == "structured") {
     ref_fam <- fit_structured(object, alpha = alpha, method = method,
                           adapt = adapt, step_down = step_down, ...)
-    
+
   } else if (setting == "level sets"){
     ref_fam <- fit_structured(object, alpha = alpha, method = method,
                               adapt = adapt, step_down = step_down, ...)
-  } 
+  }
   return(ref_fam)
-  
+
 }

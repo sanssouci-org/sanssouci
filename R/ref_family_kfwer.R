@@ -331,3 +331,79 @@ fit_kfwer.sanssouci_data <- function(object,
   )
   return(object)
 }
+
+#' Volcano plot for a `ref_family_kfwer` object
+#'
+#' @param x A `ref_family_kfwer` object
+#' @param sanssouci_data A `sanssouci_data` object used to obtain `x`.
+#' @param contrast_name A character value, the selected contrast. Should be
+#' chosen in `sanssouci_data$contrast_name`.
+#' @param fold_changes An optional vector of fold changes, of the same length
+#' as `n_hyp(sanssouci_data)`, used for volcano_plot x-axis.
+#' If not specified, `get_fold_changes(sanssouci_data)` is used.
+#' @param p_values A vector of p-values, of the same length as `n_hyp(x)`,
+#' used for volcano_plot y-axis. If not specified, `get_p_values(x)` is used
+#' @inheritParams volcano_plot.numeric
+#'
+#' @returns A ggplot2 object, the volcano plot.
+#' @export
+#'
+#' @examples
+#' data(expr_ALL, package = "sanssouci.data")
+#' groups <- ifelse(colnames(expr_ALL) == "NEG", 0, 1)
+#' table(groups)
+#' a <- new_sanssouci_data(Y = expr_ALL, X = groups)
+#'
+#' res <- fit_kfwer(object = a, alpha = 0.1, method = "Simes")
+#' volcano_plot(x = res, sanssouci_data = a, p = 0.05, r = 0.5)
+volcano_plot.ref_family_kfwer <- function(
+    x,
+    sanssouci_data,
+    contrast_name = sanssouci_data$contrast_name[1],
+    fold_changes = get_fold_changes(sanssouci_data)[
+      contrast_name,
+    ],
+    p_values = get_p_values(sanssouci_data)[contrast_name, ],
+    p = 1, q = 1, r = 0,
+    cex = c(0.4, 1.5),
+    col = c("#33333333", "#FF0000", "#FF666633"),
+    pch = 19, feature_label = "feature",
+    ylim = NULL,
+    ...){
+
+  ref_family_obj <- x
+  if (!(contrast_name %in% rownames(get_p_values(ref_family_obj)))) {
+    stop(paste(
+      "Choose a contrast in",
+      paste(rownames(get_p_values(ref_family_obj)),
+            collapse = ", "
+      )
+    ))
+  }
+  fold_changes <- force(fold_changes)
+  p_values <- force(p_values)
+
+  if (get_test_type(sanssouci_data) == "1 sample") {
+    stop("Can't do a volcano plot for one-sample tests!")
+  }
+  m <- sanssouci_data$n_dimensions
+  stopifnot(m == length(fold_changes))
+  stopifnot(m == length(p_values))
+  p_values_bound <- get_p_values(ref_family_obj)[contrast_name, ]
+  thr <- get_thresholds(ref_family_obj)[1:m] # we select at most m hypotheses here
+
+  vp <- volcano_plot(
+    x = fold_changes, p_values = p_values,
+    thr = thr, p_values_bound = p_values_bound,
+    p = p, q = q, r = r,
+    cex = cex,
+    col = col,
+    pch = pch,
+    feature_label = feature_label,
+    ylim = ylim,
+    add_signed_selections = TRUE#, ...
+  )
+
+  return(vp)
+
+}
