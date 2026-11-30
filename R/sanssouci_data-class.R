@@ -8,6 +8,24 @@
 #' @param truth An optional numeric vector of \eqn{m} values in \eqn{0, 1},
 #'   the status of each null hypothesis (0 means H0 is true, 1 means H1 is
 #'   true). Typically used in simulations.
+#' @param p_values A vector of p-values already computed.
+#' @param struct A list of two items:
+#'
+#' - `forest_structure`: ... TODO-GD
+#' - `leaf_list`: ... TODO-GD
+#'
+#' @param test_fun A function of test from sanssouci package (type row_*).
+#' For external function, please use parameters as `X`, `groups` and
+#' `alternative`. See [row_welch_tests] or [row_wilcoxon_tests] as examples.
+#' The function must return a list containing at least the following components:
+#' \describe{
+#'   \item{p_value}{the p-values for the tests}
+#'   \item{estimate}{the mean difference between groups}}
+#'   Each of these elements is a matrix of size \code{m x B}, coerced to a
+#'   vector of length \code{m} if \code{B=1}
+#' @param alternative A character string specifying the alternative hypothesis
+#' for the function provides in `test_fun`. Must be one of "two.sided"
+#'  (default), "greater" or "less".
 #'
 #' @return An object of class "SansSouci"
 #' @export
@@ -131,7 +149,7 @@ new_sanssouci_data <- function(Y = NULL,
         }
 
         row_lm_test_with_x_c <- function(...) {
-          row_lm_test(..., X = X, C = C)
+          row_lm_test(..., X = X, C = contrast)
         }
         test_fun <- row_lm_test_with_x_c
         fun_name <- "row_lm_test"

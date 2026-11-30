@@ -42,7 +42,7 @@
 #' res <- fit_kfwer(a, alpha = 0.1, method = "lambda-calibration")
 #' res_pred <- predict(res, all = FALSE)
 predict.ref_family_kfwer <- function(object,
-                                     S = seq_along(get_p_values(object)),
+                                     selection = seq_along(get_p_values(object)),
                                      what = c("TP", "FDP"), all = FALSE,
                                      contrast_name = rownames(
                                        get_p_values(object)
@@ -60,7 +60,7 @@ predict.ref_family_kfwer <- function(object,
   if (length(contrast_name) <= 1) {
     bounds <- posthoc_bound(
       p_values,
-      S = S, thr = thr, lab = lab,
+      S = selection, thr = thr, lab = lab,
       what = what, all = all
     )
     if (!all) {
@@ -79,7 +79,7 @@ predict.ref_family_kfwer <- function(object,
       p_values_contrast <- p_values[contrasts, ]
       bounds <- posthoc_bound(
         p_values_contrast,
-        S = S, thr = thr, lab = lab,
+        S = selection, thr = thr, lab = lab,
         what = what, all = all
       )
       if (!all) {

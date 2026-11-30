@@ -1,3 +1,17 @@
+#' Set structure in `sanssouci_data` object
+#'
+#' @param object A `sanssouci_data` object
+#' @param forest_structure TODO-GD ...
+#' @param leaf_list TODO-GD ...
+#' @param s TODO-GD ...
+#' @param H TODO-GD ...
+#' @param flavor TODO-GD ...
+#'
+#' @returns TODO-GD
+#' @export
+#'
+#' @examples
+#' # TODO-GD
 set_struct.sanssouci_data <- function(
   object,
   forest_structure = NULL,
@@ -77,7 +91,7 @@ method_to_function <- function(method){
       } else {
         FUN[[h]] <- switch_method_name(method[[h]])
       }
-    }  
+    }
   } else {
     FUN <- switch_method_name(method)
   }
@@ -87,6 +101,7 @@ method_to_function <- function(method){
 
 #' Fit Joint Error Rate with...
 #'
+#' @inheritParams fit.sanssouci_data
 #' @export
 fit_structured <- function(object, alpha, method, ...) UseMethod("fit_kfwer")
 

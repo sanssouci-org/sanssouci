@@ -15,7 +15,8 @@
   template = c("Simes", "Beta", "Oracle", "Notip"),
   p_cdfs = NULL,
   max_step_down = 10L,
-  verbose = FALSE
+  verbose = FALSE,
+  ...
 )
 }
 \arguments{
@@ -35,6 +36,9 @@
 \item{step_down}{A boolean value: should the step-down version of the
 reference family be computed? Defaults to \code{FALSE}}
 
+\item{n_permutations}{An integer value, the number of permutations to be
+performed for lambda-calibration. Defaults to 1000.}
+
 \item{K}{An integer value in \verb{[1,n_hypotheses]}, the size of the template.
 Defaults to \code{n_hypotheses}, the total number of hypotheses.}
 
@@ -53,15 +57,14 @@ numbers/proportions of true/false positives. \code{truth} must be available in
 \item{p_cdfs}{list of cumulative distribution functions for
 \code{method = "Heterogeneous Simes"}}
 
+\item{max_step_down}{A numeric value, the maximum number of steps down to
+perform. Defaults to 10 (but the algorithm generally converges in 1 or 2
+steps).}
+
 \item{verbose}{A boolean value: should extra info be printed? Defaults to
 \code{FALSE}.}
 
-\item{n_permutatitons}{An integer value, the number of permutations to be
-performed for lambda-calibration. Defaults to 1000.}
-
-\item{max_steps_down}{A numeric value, the maximum number of steps down to
-perform. Defaults to 10 (but the algorithm generally converges in 1 or 2
-steps).}
+\item{...}{no used.}
 }
 \value{
 An object of class \code{ref_family_kfwer}.

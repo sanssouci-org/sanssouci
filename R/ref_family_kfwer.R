@@ -83,6 +83,7 @@ get_templates.ref_family_kfwer <- function(object) {
 
 #' Fit Joint Error Rate with k-Family Wise Error Rate
 #'
+#' @inheritParams fit.sanssouci_data
 #' @export
 fit_kfwer <- function(object, alpha, method, ...) UseMethod("fit_kfwer")
 
@@ -96,7 +97,7 @@ fit_kfwer <- function(object, alpha, method, ...) UseMethod("fit_kfwer")
 #'   - `"lambda-calibration"`: calibration method of Blanchard et al. (2020).
 #'
 #'   - `"Heterogeneous Simes"`: not implemented yet.
-#' @param n_permutatitons An integer value, the number of permutations to be
+#' @param n_permutations An integer value, the number of permutations to be
 #'   performed for lambda-calibration. Defaults to 1000.
 #' @param K An integer value in `[1,n_hypotheses]`, the size of the template.
 #'   Defaults to `n_hypotheses`, the total number of hypotheses.
@@ -117,11 +118,12 @@ fit_kfwer <- function(object, alpha, method, ...) UseMethod("fit_kfwer")
 #' @param p_cdfs list of cumulative distribution functions for
 #' `method = "Heterogeneous Simes"`
 #'
-#' @param max_steps_down A numeric value, the maximum number of steps down to
+#' @param max_step_down A numeric value, the maximum number of steps down to
 #'   perform. Defaults to 10 (but the algorithm generally converges in 1 or 2
 #'   steps).
 #' @param verbose A boolean value: should extra info be printed? Defaults to
 #'   `FALSE`.
+#' @param ... no used.
 #'
 #' @returns An object of class `ref_family_kfwer`.
 #' @export
@@ -154,7 +156,7 @@ fit_kfwer.sanssouci_data <- function(object,
                                      ),
                                      p_cdfs = NULL,
                                      max_step_down = 10L,
-                                     verbose = FALSE) {
+                                     verbose = FALSE, ...) {
   method <- match.arg(method)
   template <- match.arg(template)
 

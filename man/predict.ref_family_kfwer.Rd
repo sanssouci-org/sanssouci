@@ -6,7 +6,7 @@
 \usage{
 \method{predict}{ref_family_kfwer}(
   object,
-  S = seq_along(get_p_values(object)),
+  selection = seq_along(get_p_values(object)),
   what = c("TP", "FDP"),
   all = FALSE,
   contrast_name = rownames(get_p_values(object)),
@@ -15,6 +15,9 @@
 }
 \arguments{
 \item{object}{An object of class 'sanssouci_data'}
+
+\item{selection}{A subset of indices in \code{1:m}. By default, all indices are
+selected}
 
 \item{what}{A character vector, the names of the post hoc bounds to be
 computed, among:
@@ -38,9 +41,6 @@ be returned? If \code{FALSE} (the default), only the bound for \code{S} is retur
 Should be chosen in \code{x$input$contrast_name}.}
 
 \item{...}{Not used}
-
-\item{selection}{A subset of indices in \code{1:m}. By default, all indices are
-selected}
 }
 \value{
 If \code{all} is \code{FALSE} (the default), only the value of the bound is

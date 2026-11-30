@@ -22,6 +22,7 @@ new_ref_family_levelsets <- function(
 
 #' Fit Joint Error Rate with ...
 #'
+#' @inheritParams fit.sanssouci_data
 #' @export
 fit_levelsets <- function(object, alpha, method, ...) UseMethod("fit_levelsets")
 
@@ -42,4 +43,3 @@ fit_levelsets.sanssouci_data <- function(
   method <- match.arg(method)
   stop("Setting 'levelsets' not currently available")
 }
-  

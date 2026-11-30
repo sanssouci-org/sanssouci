@@ -18,11 +18,33 @@ new_sanssouci_data(
 \arguments{
 \item{Y}{A matrix of \eqn{D} variables (hypotheses) by \eqn{n} observations}
 
+\item{p_values}{A vector of p-values already computed.}
+
 \item{X}{A design matrix of \eqn{n} observations by \eqn{p} explanatory
 variables in the linear model}
 
 \item{contrast}{A contrast matrix of size \eqn{L} tested contrasts (in row)
 and \eqn{p} columns corresponding to the parameters to be tested}
+
+\item{struct}{A list of two items:
+\itemize{
+\item \code{forest_structure}: ... TODO-GD
+\item \code{leaf_list}: ... TODO-GD
+}}
+
+\item{test_fun}{A function of test from sanssouci package (type row_*).
+For external function, please use parameters as \code{X}, \code{groups} and
+\code{alternative}. See \link{row_welch_tests} or \link{row_wilcoxon_tests} as examples.
+The function must return a list containing at least the following components:
+\describe{
+\item{p_value}{the p-values for the tests}
+\item{estimate}{the mean difference between groups}}
+Each of these elements is a matrix of size \code{m x B}, coerced to a
+vector of length \code{m} if \code{B=1}}
+
+\item{alternative}{A character string specifying the alternative hypothesis
+for the function provides in \code{test_fun}. Must be one of "two.sided"
+(default), "greater" or "less".}
 
 \item{truth}{An optional numeric vector of \eqn{m} values in \eqn{0, 1},
 the status of each null hypothesis (0 means H0 is true, 1 means H1 is
