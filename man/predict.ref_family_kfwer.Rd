@@ -39,7 +39,8 @@ Should be chosen in \code{x$input$contrast_name}.}
 
 \item{...}{Not used}
 
-\item{selection}{A subset of indices}
+\item{selection}{A subset of indices in \code{1:m}. By default, all indices are
+selected}
 }
 \value{
 If \code{all} is \code{FALSE} (the default), only the value of the bound is

@@ -1,7 +1,8 @@
 #' Post hoc confidence bounds on the true/false positives
 #'
 #' @param object An object of class 'sanssouci_data'
-#' @param selection A subset of indices
+#' @param selection A subset of indices in `1:m`. By default, all indices are
+#'   selected
 #' @param what A character vector, the names of the post hoc bounds to be
 #'   computed, among:
 #'
@@ -41,10 +42,12 @@
 #' res <- fit_kfwer(a, alpha = 0.1, method = "lambda-calibration")
 #' res_pred <- predict(res, all = FALSE)
 predict.ref_family_kfwer <- function(object,
-                              S = seq_along(get_p_values(object)),
-                              what = c("TP", "FDP"), all = FALSE,
-                              contrast_name = rownames(get_p_values(object)),
-                              ...) {
+                                     S = seq_along(get_p_values(object)),
+                                     what = c("TP", "FDP"), all = FALSE,
+                                     contrast_name = rownames(
+                                       get_p_values(object)
+                                     ),
+                                     ...) {
   # S should be size of D
   if (!all(contrast_name %in% rownames(get_p_values(object)))) {
     stop("contrast_name must be in rownames(get_p_values(object))")
@@ -55,9 +58,10 @@ predict.ref_family_kfwer <- function(object,
 
   # If sansSouci object is two sample test (1 contrast) /struct (0 contrast)
   if (length(contrast_name) <= 1) {
-    bounds <- posthoc_bound(p_values,
-                            S = S, thr = thr, lab = lab,
-                            what = what, all = all
+    bounds <- posthoc_bound(
+      p_values,
+      S = S, thr = thr, lab = lab,
+      what = what, all = all
     )
     if (!all) {
       bounds <- bounds[, "bound"]
@@ -73,9 +77,10 @@ predict.ref_family_kfwer <- function(object,
     for (contrasts in contrast_name) {
       # Only keep p-values of contrasts
       p_values_contrast <- p_values[contrasts, ]
-      bounds <- posthoc_bound(p_values_contrast,
-                              S = S, thr = thr, lab = lab,
-                              what = what, all = all
+      bounds <- posthoc_bound(
+        p_values_contrast,
+        S = S, thr = thr, lab = lab,
+        what = what, all = all
       )
       if (!all) {
         bounds <- bounds[, "bound"]

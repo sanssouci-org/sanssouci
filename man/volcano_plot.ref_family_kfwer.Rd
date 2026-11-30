@@ -73,5 +73,5 @@ table(groups)
 a <- new_sanssouci_data(Y = expr_ALL, X = groups)
 
 res <- fit_kfwer(object = a, alpha = 0.1, method = "Simes")
-volcano_plot(res, sanssouci_data = a, p = 0.05, r = 0.5)
+volcano_plot(x = res, sanssouci_data = a, p = 0.05, r = 0.5)
 }

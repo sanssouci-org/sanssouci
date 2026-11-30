@@ -20,23 +20,39 @@ new_ref_family_kfwer(
 )
 }
 \arguments{
-\item{alpha}{A value...}
+\item{alpha}{A numeric}
 
-\item{method}{A character value...}
+\item{method}{A character}
 
-\item{adapt}{A boolean value. Not implemented yet.}
+\item{adapt}{A boolean}
 
-\item{step_down}{A boolean value...}
+\item{step_down}{A boolean}
 
-\item{struct}{A list...}
+\item{n_permutations}{A numeric}
 
-\item{zetas_list}{A list...}
+\item{K}{A numeric}
 
-\item{...}{Other parameters to be listed.}
+\item{template}{A character}
+
+\item{p_cdfs}{A list}
+
+\item{p_values}{A matrix}
+
+\item{thr}{A matrix}
+
+\item{hat_m0}{A numeric}
+
+\item{lambda}{A numeric}
 }
 \value{
 An object of class \code{ref_family_kfwer}
 }
 \description{
 Create an object of class 'ref_family_kfwer'
+}
+\details{
+All parameters are output of \link{fit_kfwer} function. Type of parameters are
+indicative for the package but there is no control in the function
+\code{new_ref_family_kfwer}. Parameters could be NULL (but must be specified to
+NULL).
 }

@@ -1,15 +1,26 @@
 #' Create an object of class 'ref_family_kfwer'
 #'
-#' @inheritParams fit.sanssouci_data
-#' @param struct A list...
-#' @param zetas_list A list...
-#' @param alpha A value...
-#' @param method A character value...
-#' @param step_down A boolean value...
-#' @param ... Other parameters to be listed.
-#' @return An object of class `ref_family_kfwer`
-#' @export
+#' @details
+#' All parameters are output of [fit_kfwer] function. Type of parameters are
+#' indicative for the package but there is no control in the function
+#' `new_ref_family_kfwer`. Parameters could be NULL (but must be specified to
+#'  NULL).
 #'
+#'
+#' @param alpha A numeric
+#' @param method A character
+#' @param adapt A boolean
+#' @param step_down A boolean
+#' @param n_permutations A numeric
+#' @param K A numeric
+#' @param template A character
+#' @param p_cdfs A list
+#' @param p_values A matrix
+#' @param thr A matrix
+#' @param hat_m0 A numeric
+#' @param lambda A numeric
+#'
+#' @return An object of class `ref_family_kfwer`
 new_ref_family_kfwer <- function(alpha, method, adapt, step_down,
                                  n_permutations, K, template, p_cdfs,
                                  p_values, thr, hat_m0, lambda) {
@@ -42,28 +53,28 @@ new_ref_family_kfwer <- function(alpha, method, adapt, step_down,
 
 #' `get_p_values`: get p-values
 #'
-#' @rdname sanssouci_data-methods
-#' @param object An object of class `sanssouci_data`
+#' @rdname ref_family_kfwer-methods
+#' @param object An object of class `ref_family_kfwer`
 #' @export
 get_p_values.ref_family_kfwer <- function(object) {
   object$p_values
 }
 
 get_thresholds <- function(object) UseMethod("get_thresholds")
-#' `get_thresholds`: get p-values
+#' `get_thresholds`: get thresholds
 #'
-#' @rdname sanssouci_data-methods
-#' @param object An object of class `sanssouci_data`
+#' @rdname ref_family_kfwer-methods
+#' @param object An object of class `ref_family_kfwer`
 #' @export
 get_thresholds.ref_family_kfwer <- function(object) {
   object$thr
 }
 
 get_templates <- function(object) UseMethod("get_templates")
-#' `get_templates`: get p-values
+#' `get_templates`: get template name
 #'
-#' @rdname sanssouci_data-methods
-#' @param object An object of class `sanssouci_data`
+#' @rdname ref_family_kfwer-methods
+#' @param object An object of class `ref_family_kfwer`
 #' @export
 get_templates.ref_family_kfwer <- function(object) {
   object$parameters$template
@@ -91,8 +102,8 @@ fit_kfwer <- function(object, alpha, method, ...) UseMethod("fit_kfwer")
 #'   Defaults to `n_hypotheses`, the total number of hypotheses.
 #' @param template A character value, the name of a threshold family:
 #'
-#'   - `Simes`: The linear template $\lambda \mapsto (\lambda k/m)_k)$ inspired
-#'   by the Simes (1986) inequality.
+#'   - `Simes`: The linear template \eqn{\lambda \mapsto (\lambda k/m)_k}
+#'   inspired by the Simes (1986) inequality.
 #'
 #'   - `Beta`: A family of thresholds that achieves marginal kFWER control under
 #'   independence
@@ -101,7 +112,10 @@ fit_kfwer <- function(object, alpha, method, ...) UseMethod("fit_kfwer")
 #'   numbers/proportions of true/false positives. `truth` must be available in
 #'   `object$truth`.
 #'
-#' @param p_cdfs list of cumulative distribution functions for `method = "Heterogeneous Simes"`
+#'   - `Notip` A learn family from Blain et al. 2023. Not currently implemented.
+#'
+#' @param p_cdfs list of cumulative distribution functions for
+#' `method = "Heterogeneous Simes"`
 #'
 #' @param max_steps_down A numeric value, the maximum number of steps down to
 #'   perform. Defaults to 10 (but the algorithm generally converges in 1 or 2
@@ -119,8 +133,10 @@ fit_kfwer <- function(object, alpha, method, ...) UseMethod("fit_kfwer")
 #' a <- new_sanssouci_data(Y = expr_ALL, X = groups)
 #'
 #' res <- fit_kfwer(object = a, alpha = 0.1, method = "Simes")
-#' res <- fit_kfwer(a, alpha = 0.1, method = "lambda-calibration",
-#'                   step_down = TRUE)
+#' res <- fit_kfwer(a,
+#'   alpha = 0.1, method = "lambda-calibration",
+#'   step_down = TRUE
+#' )
 fit_kfwer.sanssouci_data <- function(object,
                                      alpha,
                                      method = c(
@@ -132,8 +148,10 @@ fit_kfwer.sanssouci_data <- function(object,
                                      step_down = FALSE,
                                      n_permutations = NULL,
                                      K = get_n_hyp(object),
-                                     template = c("Simes", "Beta", "Oracle",
-                                                  "Notip"),
+                                     template = c(
+                                       "Simes", "Beta", "Oracle",
+                                       "Notip"
+                                     ),
                                      p_cdfs = NULL,
                                      max_step_down = 10L,
                                      verbose = FALSE) {
@@ -146,7 +164,7 @@ fit_kfwer.sanssouci_data <- function(object,
   if (mode(alpha) != "numeric" || alpha < 0 || alpha > 1) {
     stop("Argument 'alpha' should be a numeric value in [0,1]")
   }
-  if (!is.null(p_cdfs) & method != "Heterogeneous Simes") {
+  if (!is.null(p_cdfs) && method != "Heterogeneous Simes") {
     message("'p_cdfs' only used for method 'Heterogeneous Simes'.")
     p_cdfs <- NULL
   }
@@ -160,9 +178,7 @@ fit_kfwer.sanssouci_data <- function(object,
   m <- get_n_hyp(object)
 
 
-
   if (method == "Simes") {
-
     if (!is.null(n_permutations) && n_permutations != 0) {
       warning(
         "'n_permutations' is not used for method = 'Simes'.",
@@ -172,7 +188,7 @@ fit_kfwer.sanssouci_data <- function(object,
       n_permutations <- NULL
     }
 
-    if ( template != "Simes") {
+    if (template != "Simes") {
       message("With method = 'Simes', template is set to 'Simes'")
       template <- "Simes"
     }
@@ -194,8 +210,8 @@ fit_kfwer.sanssouci_data <- function(object,
     lambda <- alpha # ou ici alpha ?
   } else if (method == "lambda-calibration") {
     ## check parameters
-    if (template == "notip") {
-      stop("'notip' template is not currently implemented. Come back soon ;)")
+    if (template == "Notip") {
+      stop("'Notip' template is not currently implemented. Come back soon ;)")
     }
 
     row_test_fun <- get_test_fun(object)
@@ -225,10 +241,12 @@ fit_kfwer.sanssouci_data <- function(object,
     }
 
     if (template %in% c("Simes", "Beta")) {
-      if(is.null(n_permutations)){
+      if (is.null(n_permutations)) {
         n_permutations <- 1000
-        message("For lambada-calibration, if n_permutations is null, then ",
-                "n_permutations is set to 1000 by default.")
+        message(
+          "For lambada-calibration, if n_permutations is null, then ",
+          "n_permutations is set to 1000 by default."
+        )
       }
       if (n_permutations > 0) {
         t0 <- Sys.time()
@@ -237,16 +255,20 @@ fit_kfwer.sanssouci_data <- function(object,
         }
         null_groups <- NULL
         if (type == "1 sample") { # sign-flipping
-          null_groups <- replicate(n_permutations,
-                                   rbinom(n_obs, 1, 0.5) * 2 - 1)
+          null_groups <- replicate(
+            n_permutations,
+            rbinom(n_obs, 1, 0.5) * 2 - 1
+          )
         } else if (type == "2 samples") { # permutation
           null_groups <- replicate(n_permutations, sample(groups)) ## todo
         } else if (type == "Continuous case, correlation test") {
           # continuous covariate
           null_groups <- replicate(n_permutations, sample(groups)) ## todo
         } else if (type == "linear model") {
-          null_groups <- replicate(n_permutations,
-                                   sample(1:n_obs, n_obs, replace = TRUE))
+          null_groups <- replicate(
+            n_permutations,
+            sample(1:n_obs, n_obs, replace = TRUE)
+          )
         } else {
           stop("type is not defined please put an issue.")
         }
@@ -294,16 +316,15 @@ fit_kfwer.sanssouci_data <- function(object,
         }
 
         obj_template <- switch(template,
-                               "Simes" = simes,
-                               "Beta" = beta
+          "Simes" = simes,
+          "Beta" = beta
         )
 
         thr <- obj_template$t(alpha, 1:hat_m, hat_m)
         lambda <- alpha
       }
-    } else if (template == "Oracle"){
-
-      if(is.null(get_truth(object))){
+    } else if (template == "Oracle") {
+      if (is.null(get_truth(object))) {
         stop("Please provide truth in new_sanssouci_data.")
       }
       hat_m <- m
@@ -357,26 +378,26 @@ fit_kfwer.sanssouci_data <- function(object,
 #' res <- fit_kfwer(object = a, alpha = 0.1, method = "Simes")
 #' volcano_plot(x = res, sanssouci_data = a, p = 0.05, r = 0.5)
 volcano_plot.ref_family_kfwer <- function(
-    x,
-    sanssouci_data,
-    contrast_name = sanssouci_data$contrast_name[1],
-    fold_changes = get_fold_changes(sanssouci_data)[
-      contrast_name,
-    ],
-    p_values = get_p_values(sanssouci_data)[contrast_name, ],
-    p = 1, q = 1, r = 0,
-    cex = c(0.4, 1.5),
-    col = c("#33333333", "#FF0000", "#FF666633"),
-    pch = 19, feature_label = "feature",
-    ylim = NULL,
-    ...){
-
+  x,
+  sanssouci_data,
+  contrast_name = sanssouci_data$contrast_name[1],
+  fold_changes = get_fold_changes(sanssouci_data)[
+    contrast_name,
+  ],
+  p_values = get_p_values(sanssouci_data)[contrast_name, ],
+  p = 1, q = 1, r = 0,
+  cex = c(0.4, 1.5),
+  col = c("#33333333", "#FF0000", "#FF666633"),
+  pch = 19, feature_label = "feature",
+  ylim = NULL,
+  ...
+) {
   ref_family_obj <- x
   if (!(contrast_name %in% rownames(get_p_values(ref_family_obj)))) {
     stop(paste(
       "Choose a contrast in",
       paste(rownames(get_p_values(ref_family_obj)),
-            collapse = ", "
+        collapse = ", "
       )
     ))
   }
@@ -390,7 +411,8 @@ volcano_plot.ref_family_kfwer <- function(
   stopifnot(m == length(fold_changes))
   stopifnot(m == length(p_values))
   p_values_bound <- get_p_values(ref_family_obj)[contrast_name, ]
-  thr <- get_thresholds(ref_family_obj)[1:m] # we select at most m hypotheses here
+  thr <- get_thresholds(ref_family_obj)[1:m]
+  # we select at most m hypotheses here
 
   vp <- volcano_plot(
     x = fold_changes, p_values = p_values,
@@ -401,9 +423,8 @@ volcano_plot.ref_family_kfwer <- function(
     pch = pch,
     feature_label = feature_label,
     ylim = ylim,
-    add_signed_selections = TRUE#, ...
+    add_signed_selections = TRUE # , ...
   )
 
   return(vp)
-
 }

@@ -40,16 +40,18 @@ Defaults to \code{n_hypotheses}, the total number of hypotheses.}
 
 \item{template}{A character value, the name of a threshold family:
 \itemize{
-\item \code{Simes}: The linear template $\lambda \mapsto (\lambda k/m)_k)$ inspired
-by the Simes (1986) inequality.
+\item \code{Simes}: The linear template \eqn{\lambda \mapsto (\lambda k/m)_k}
+inspired by the Simes (1986) inequality.
 \item \code{Beta}: A family of thresholds that achieves marginal kFWER control under
 independence
 \item \code{Oracle} A family such that the associated bounds correspond to the true
 numbers/proportions of true/false positives. \code{truth} must be available in
 \code{object$truth}.
+\item \code{Notip} A learn family from Blain et al. 2023. Not currently implemented.
 }}
 
-\item{p_cdfs}{list of cumulative distribution functions for \code{method = "Heterogeneous Simes"}}
+\item{p_cdfs}{list of cumulative distribution functions for
+\code{method = "Heterogeneous Simes"}}
 
 \item{verbose}{A boolean value: should extra info be printed? Defaults to
 \code{FALSE}.}
@@ -74,6 +76,8 @@ table(groups)
 a <- new_sanssouci_data(Y = expr_ALL, X = groups)
 
 res <- fit_kfwer(object = a, alpha = 0.1, method = "Simes")
-res <- fit_kfwer(a, alpha = 0.1, method = "lambda-calibration",
-                  step_down = TRUE)
+res <- fit_kfwer(a,
+  alpha = 0.1, method = "lambda-calibration",
+  step_down = TRUE
+)
 }

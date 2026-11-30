@@ -8,8 +8,10 @@
 #' @param truth An optional numeric vector of \eqn{m} values in \eqn{0, 1},
 #'   the status of each null hypothesis (0 means H0 is true, 1 means H1 is
 #'   true). Typically used in simulations.
+#'
 #' @return An object of class "SansSouci"
 #' @export
+#'
 #' @examples
 #' data(expr_ALL, package = "sanssouci.data")
 #' groups <- ifelse(colnames(expr_ALL) == "NEG", 0, 1)
@@ -27,8 +29,8 @@ new_sanssouci_data <- function(Y = NULL,
                                alternative = c("two.sided", "less", "greater"),
                                truth = NULL) {
   # first check: not all NULL
-  if (is.null(Y) & is.null(p_values) & is.null(X) & is.null(contrast) &
-      is.null(struct)) {
+  if (is.null(Y) && is.null(p_values) && is.null(X) && is.null(contrast) &&
+        is.null(struct)) {
     stop(
       "At least one of 'Y', 'p_values', 'X', 'contrast', 'struct' ",
       "should be provided"
@@ -36,9 +38,6 @@ new_sanssouci_data <- function(Y = NULL,
   }
   alternative <- match.arg(alternative)
   if (is.null(struct)) {
-    # Are the arguments present?
-    signature <- c(!is.null(X), !is.null(contrast))
-
     n_obs <- ncol(Y)
     D <- nrow(Y)
 
@@ -68,9 +67,11 @@ new_sanssouci_data <- function(Y = NULL,
         ## No 'contrast': detection of one, two samples or continuous
 
         ## assume that if contrast is NULL, then X must be a vector.
-        if(is.matrix(X)){
-          stop("If contrast is NULL, please provide a vector for X.",
-               "To test a matrix X, please provide a contrast matrix.")
+        if (is.matrix(X)) {
+          stop(
+            "If contrast is NULL, please provide a vector for X.",
+            "To test a matrix X, please provide a contrast matrix."
+          )
         }
 
         n_groups <- length(unique(X))
@@ -84,14 +85,14 @@ new_sanssouci_data <- function(Y = NULL,
         if (n_groups == 1) {
           type <- "1 sample"
           contrast_name <- "One sample test"
-          if(is.null(test_fun)){
+          if (is.null(test_fun)) {
             test_fun <- row_z_tests
             fun_name <- "row_z_tests"
           }
         } else if (n_groups == 2) {
           type <- "2 samples"
           contrast_name <- "Group 1 vs group 0"
-          if(is.null(test_fun)){
+          if (is.null(test_fun)) {
             test_fun <- row_welch_tests
             fun_name <- "row_welch_tests"
           }
@@ -102,14 +103,14 @@ new_sanssouci_data <- function(Y = NULL,
           if (n_groups != n_obs) {
             message(
               "Ties were detected in the grouping variable, but a continuous",
-              " vector was provided for groups, and a correlation test is being",
-              " performed. If you intend to test associations across more than",
-              " two groups, please provide a full design matrix using the X",
-              " argument instead."
+              " vector was provided for groups, and a correlation test is",
+              " being performed. If you intend to test associations across",
+              " more than two groups, please provide a full design matrix",
+              " using the X argument instead."
             )
           }
           groups <- X
-          if(is.null(test_fun)){
+          if (is.null(test_fun)) {
             test_fun <- row_pearson_correlation_tests
             fun_name <- "row_pearson_correlation_tests"
           }
@@ -135,34 +136,34 @@ new_sanssouci_data <- function(Y = NULL,
         test_fun <- row_lm_test_with_x_c
         fun_name <- "row_lm_test"
         groups <- matrix(1:n_obs, ncol = 1)
-
       }
 
       if (!is.null(p_values)) {
-        warning("p_values is provided as well as Y, then p_values will be",
-                "discarded.")
+        warning(
+          "p_values is provided as well as Y, then p_values will be",
+          "discarded."
+        )
       }
 
       res_test <- test_fun(Y, groups, alternative = alternative)
       p_values <- res_test$p_value
-      if(is.vector(p_values)){
+      if (is.vector(p_values)) {
         p_values <- matrix(p_values, nrow = 1)
       }
       rownames(p_values) <- contrast_name
-      estimates <- res_test$estimate #foldchange info
-      if(is.vector(estimates)){
+      estimates <- res_test$estimate # foldchange info
+      if (is.vector(estimates)) {
         estimates <- matrix(estimates, nrow = 1)
       }
       rownames(estimates) <- contrast_name
-
-
     }
   } else {
     # check struct format
     if (is.null(p_values)) {
       stop("Argument 'p_values' cannot be NULL if 'struct' is not NULL")
     }
-    if (!is.null(Y) | !is.null(X) | !is.null(contrast) | !is.null(test_fun)) {
+    if (!is.null(Y) || !is.null(X) || !is.null(contrast) ||
+          !is.null(test_fun)) {
       warning(
         "Arguments 'Y', 'X', 'contrast', 'test_fun' not used ",
         "if 'struct' is not NULL"
@@ -305,7 +306,6 @@ get_fold_changes.sanssouci_data <- function(object) {
 }
 
 
-
 #' Print 'sanssouci_data' objects
 #'
 #' @rdname sanssouci_data-methods
@@ -343,7 +343,7 @@ print.sanssouci_data <- function(x, ..., verbose = FALSE) {
     cat(" out of ", get_n_hyp(object), " (pi0=", round(pi0, 3), ")", sep = "")
     cat("\n")
   }
-invisible(object)
+  invisible(object)
 }
 
 #' Fit Joint Error Rate Controlling Reference Family
@@ -374,23 +374,26 @@ fit.sanssouci_data <- function(object, alpha,
                                setting = c("kFWER", "level sets", "structured"),
                                method, adapt = FALSE,
                                step_down = FALSE, ...) {
-
   if (mode(alpha) != "numeric" || alpha < 0 || alpha > 1) {
     stop("Argument 'alpha' should be a numeric value in [0,1]")
   }
 
   setting <- match.arg(setting)
   if (setting == "kFWER") {
-    ref_fam <- fit_kfwer(object, alpha = alpha, method = method,
-                         adapt = adapt, step_down = step_down, ...)
+    ref_fam <- fit_kfwer(object,
+      alpha = alpha, method = method,
+      adapt = adapt, step_down = step_down, ...
+    )
   } else if (setting == "structured") {
-    ref_fam <- fit_structured(object, alpha = alpha, method = method,
-                          adapt = adapt, step_down = step_down, ...)
-
-  } else if (setting == "level sets"){
-    ref_fam <- fit_structured(object, alpha = alpha, method = method,
-                              adapt = adapt, step_down = step_down, ...)
+    ref_fam <- fit_structured(object,
+      alpha = alpha, method = method,
+      adapt = adapt, step_down = step_down, ...
+    )
+  } else if (setting == "level sets") {
+    ref_fam <- fit_structured(object,
+      alpha = alpha, method = method,
+      adapt = adapt, step_down = step_down, ...
+    )
   }
   return(ref_fam)
-
 }
