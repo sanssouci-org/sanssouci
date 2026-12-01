@@ -6,7 +6,7 @@
 \usage{
 \method{predict}{ref_family_kfwer}(
   object,
-  selection = seq_along(get_p_values(object)),
+  selection = seq_along(get_p_values(object)[1, ]),
   what = c("TP", "FDP"),
   all = FALSE,
   contrast_name = rownames(get_p_values(object)),

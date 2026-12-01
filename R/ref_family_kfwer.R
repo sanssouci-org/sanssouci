@@ -220,8 +220,8 @@ fit_kfwer.sanssouci_data <- function(object,
         "n_permutations is set to 1000 by default."
       )
     }
-    if(!is.numeric(n_permutations) ||
-       (is.numeric(n_permutations) && n_permutations < 0)){
+    if (!is.numeric(n_permutations) ||
+          (is.numeric(n_permutations) && n_permutations < 0)) {
       stop("n_permutations must be a positive integer")
     }
 
@@ -254,12 +254,11 @@ fit_kfwer.sanssouci_data <- function(object,
     if (template == "Beta" && K == m) {
       message("For the template = 'Beta',  we recommend choosing K < m.")
     }
-    if (template == "Simes" && K > m){
+    if (template == "Simes" && K > m) {
       message("K does not need to be greater than m. K is set to", m, ".")
     }
 
     if (template %in% c("Simes", "Beta")) {
-
       if (n_permutations > 0) {
         t0 <- Sys.time()
         if (verbose) {
@@ -316,8 +315,6 @@ fit_kfwer.sanssouci_data <- function(object,
           cat("done (", format(dt), ")\n", sep = "")
         }
       } else if (n_permutations == 0) {
-
-
         if (!adapt && !step_down) {
           hat_m <- m
         } else {

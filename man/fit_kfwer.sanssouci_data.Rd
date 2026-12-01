@@ -14,7 +14,7 @@
   K = get_n_hyp(object),
   template = c("Simes", "Beta", "Oracle", "Notip"),
   p_cdfs = NULL,
-  max_step_down = 10L,
+  max_step_down = ifelse(step_down, 10L, 0L),
   verbose = FALSE,
   ...
 )

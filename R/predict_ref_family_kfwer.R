@@ -42,7 +42,9 @@
 #' res <- fit_kfwer(a, alpha = 0.1, method = "lambda-calibration")
 #' res_pred <- predict(res, all = FALSE)
 predict.ref_family_kfwer <- function(object,
-                                     selection = seq_along(get_p_values(object)),
+                                     selection = seq_along(
+                                       get_p_values(object)[1, ]
+                                     ),
                                      what = c("TP", "FDP"), all = FALSE,
                                      contrast_name = rownames(
                                        get_p_values(object)
@@ -56,10 +58,11 @@ predict.ref_family_kfwer <- function(object,
   thr <- get_thresholds(object)
   lab <- get_templates(object)
 
-  # If sansSouci object is two sample test (1 contrast) /struct (0 contrast)
-  if (length(contrast_name) <= 1) {
+  bounds_list <- list()
+  for (contrasts in contrast_name) {
+    # Only keep p-values of contrasts
     bounds <- posthoc_bound(
-      p_values,
+      p_values[contrasts, ],
       S = selection, thr = thr, lab = lab,
       what = what, all = all
     )
@@ -69,31 +72,11 @@ predict.ref_family_kfwer <- function(object,
         names(bounds) <- what
       }
     }
-
-    return(bounds)
-    # If there are more than 1 tested contrast
-  } else {
-    bounds_list <- list()
-    for (contrasts in contrast_name) {
-      # Only keep p-values of contrasts
-      p_values_contrast <- p_values[contrasts, ]
-      bounds <- posthoc_bound(
-        p_values_contrast,
-        S = selection, thr = thr, lab = lab,
-        what = what, all = all
-      )
-      if (!all) {
-        bounds <- bounds[, "bound"]
-        if (length(bounds) > 1) {
-          names(bounds) <- what
-        }
-      }
-      bounds_list[[contrasts]] <- bounds
-    }
-    # when only one contrast is display, a data.frame is returned
-    if (length(contrast_name) == 1) {
-      return(bounds_list[[1]])
-    }
-    return(bounds_list)
+    bounds_list[[contrasts]] <- bounds
   }
+  # when only one contrast is display, a data.frame is returned
+  if (length(contrast_name) == 1) {
+    return(bounds_list[[1]])
+  }
+  return(bounds_list)
 }
