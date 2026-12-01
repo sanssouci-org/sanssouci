@@ -1,18 +1,28 @@
 #' Create an object of class 'sanssouci_data'
 #'
-#' @param Y A matrix of \eqn{D} variables (hypotheses) by \eqn{n} observations
+#' @param Y A matrix of \eqn{D} variables (hypotheses) by \eqn{n} observations.
+#' Can be NULL. If Y is provided on its own, then a Z test is performed.
+#'  If struct is provided, Y is ignored.
 #' @param X A design matrix of \eqn{n} observations by \eqn{p} explanatory
-#'   variables in the linear model
+#'   variables in the linear model. For two groups or correlation test, please
+#'   provide a vector of \eqn{\{0,1\}} (two groups testing) or a vector of
+#'   numerics. If X is a matrix, please provide a contrast matrix for linear
+#'   model testing.
 #' @param contrast A contrast matrix of size \eqn{L} tested contrasts (in row)
-#'   and \eqn{p} columns corresponding to the parameters to be tested
+#'   and \eqn{p} columns corresponding to the parameters to be tested. Only used
+#'   if Y is provided and if X is a provided matrix.
 #' @param truth An optional numeric vector of \eqn{m} values in \eqn{0, 1},
 #'   the status of each null hypothesis (0 means H0 is true, 1 means H1 is
 #'   true). Typically used in simulations.
-#' @param p_values A vector of p-values already computed.
+#' @param p_values A vector of p-values already computed. If Y is provided,
+#'  then p-values is recalculated and overwrites the input values.
 #' @param struct A list of two items:
 #'
 #' - `forest_structure`: ... TODO-GD
 #' - `leaf_list`: ... TODO-GD
+#'
+#' If struct is provided, then `Y`, `X`, `contrast` and `test_fun` are ignored.
+#' If struct is provided, `p_values` is mandatory.
 #'
 #' @param test_fun A function of test from sanssouci package (type row_*).
 #' For external function, please use parameters as `X`, `groups` and
@@ -20,23 +30,36 @@
 #' The function must return a list containing at least the following components:
 #' \describe{
 #'   \item{p_value}{the p-values for the tests}
-#'   \item{estimate}{the mean difference between groups}}
+#'   \item{estimate}{estimate of the tests}
+#'  }
 #'   Each of these elements is a matrix of size \code{m x B}, coerced to a
 #'   vector of length \code{m} if \code{B=1}
+#'   Used if datasets are provided (see `Y`, `X` and `contrast`). If not
+#'   specified, the following tests are used:
+#'   \describe{
+#'      \item{row_z_test}{for one sample test (if Y is on its own or `X` is a
+#'      vector of 1).}
+#'      \item{row_welch_test}{for two samples test (if `X` is a binary vector)}
+#'      \item{row_pearson_correlation_tests}{for correlation test (if `X` is a
+#'      numeric vector)}
+#'      \item{row_lm_test}{for complex design (provide a matrix `X` and a matrix
+#'       `contrast`)}
+#'   }
 #' @param alternative A character string specifying the alternative hypothesis
 #' for the function provides in `test_fun`. Must be one of "two.sided"
 #'  (default), "greater" or "less".
 #'
-#' @return An object of class "SansSouci"
+#' @return An object of class `sanssouci_data`. Input parameters are stored in
+#' the object. In all case, `p_values` are returned in the object. Others
+#' parameters are returned depending of the inputs.
+#'
 #' @export
 #'
 #' @examples
 #' data(expr_ALL, package = "sanssouci.data")
 #' groups <- ifelse(colnames(expr_ALL) == "NEG", 0, 1)
 #' table(groups)
-#' a <- new_sanssouci_data(Y = expr_ALL, X = groups)
-#'
-#' b <- new_sanssouci_data(Y = expr_ALL, X = groups, test = row_wilcoxon_tests)
+#' res <- new_sanssouci_data(Y = expr_ALL, X = groups)
 #'
 new_sanssouci_data <- function(Y = NULL,
                                p_values = NULL,
@@ -210,7 +233,7 @@ new_sanssouci_data <- function(Y = NULL,
     ## n_observations ? n_dimensions ? n_contrasts ?
     n_hypotheses <- length(p_values)
 
-    ## NEEDED DON'T REMOVE
+    ## NEEDED! DON'T REMOVE!
     fun_name = NULL
   }
   if (!is.null(truth)) {
@@ -326,6 +349,9 @@ get_y.sanssouci_data <- function(object) {
   object$Y
 }
 
+#' @describeIn all-generics Get vector of truth
+#' @param object An object. See individual methods for specifics
+#' @export
 get_truth <- function(object) UseMethod("get_truth")
 #' `get_truth`: get truth
 #'
@@ -391,9 +417,8 @@ print.sanssouci_data <- function(x, ..., verbose = FALSE) {
 
 #' Fit Joint Error Rate Controlling Reference Family
 #'
-#' @rdname sanssouci_data-methods
-#' @param object An object of class `sanssouci_data`
-#' @param alpha A numeric value in `[0,1]`, the target (JER) risk
+#' @param object An object of class `sanssouci_data`.
+#' @param alpha A numeric value in `[0,1]`, the target (JER) risk.
 #' @param setting A character value, the considered setting for JER control.
 #'   * `"kFWER"`: joint k-Family-Wise Error Rate control (Blanchard et al. 2020)
 #'   * `"level sets"`: not implemented yet.
@@ -412,7 +437,21 @@ print.sanssouci_data <- function(x, ..., verbose = FALSE) {
 #' @references Enjalbert-Courrech, N. & Neuvial, P. (2022). Powerful and
 #' interpretable control of false discoveries in two-group differential
 #' expression studies. Bioinformatics. doi: 10.1093/bioinformatcs/btac693
+#'
+#' @return Depending of `setting` value, an object of class `ref_family_kfwer`
+#' or `ref_family_levelsets` or `ref_family_struct`.
+#' See [fit_kfwer.sanssouci_data], [fit_levelsets.sanssouci_data]
+#' and [fit_structured.sanssouci_data] for more details.
+#'
 #' @export
+#'
+#' @examples
+#' data(expr_ALL, package = "sanssouci.data")
+#' groups <- ifelse(colnames(expr_ALL) == "NEG", 0, 1)
+#' table(groups)
+#' a <- new_sanssouci_data(Y = expr_ALL, X = groups)
+#'
+#' res <- fit(object = a, alpha = 0.1, setting = "kFWER", method = "Simes")
 fit.sanssouci_data <- function(object, alpha,
                                setting = c("kFWER", "level sets", "structured"),
                                method, adapt = FALSE,

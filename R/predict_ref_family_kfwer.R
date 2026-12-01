@@ -1,8 +1,8 @@
 #' Post hoc confidence bounds on the true/false positives
 #'
-#' @param object An object of class 'sanssouci_data'
+#' @param object An object of class `sanssouci_data`.
 #' @param selection A subset of indices in `1:m`. By default, all indices are
-#'   selected
+#'   selected.
 #' @param what A character vector, the names of the post hoc bounds to be
 #'   computed, among:
 #'
@@ -15,15 +15,17 @@
 #' - TP: Lower bound on the proportion of true positives in the 'x' most
 #' significant items
 #'
-#' Defaults to `c("TP", "FDP")`
-#' @param all A logical value: should the bounds for all ordered subsets of `S`
-#' be returned? If `FALSE` (the default), only the bound for `S` is returned
+#' Defaults to `c("TP", "FDP")`.
+#' @param all A logical value: should the bounds for all ordered subsets of
+#'  `selection` be returned? If `FALSE` (the default), only the bound for
+#'  `selection` is returned
 #' @param contrast_name A character value, the selected contrast.
 #' Should be chosen in \code{x$input$contrast_name}.
 #' @param ... Not used
 #'
 #' @return If `all` is `FALSE` (the default), only the value of the bound is
-#' returned. Otherwise, a `data.frame` is return, with |S| rows and 4 columns:
+#' returned. Otherwise, a `data.frame` is return, with |`selection`| * |what|
+#' rows and 4 columns:
 #' - x: Number of most significant items selected
 #' - label: Label for the procedure, typically of the form 'family(param)'
 #' - bound: Value of the post hoc bound

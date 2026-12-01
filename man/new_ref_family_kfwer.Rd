@@ -51,7 +51,7 @@ An object of class \code{ref_family_kfwer}
 Create an object of class 'ref_family_kfwer'
 }
 \details{
-All parameters are output of \link{fit_kfwer} function. Type of parameters are
+All parameters are "output" of \link{fit_kfwer} function. Type of parameters are
 indicative for the package but there is no control in the function
 \code{new_ref_family_kfwer}. Parameters could be NULL (but must be specified to
 NULL).

@@ -20,9 +20,9 @@
 )
 }
 \arguments{
-\item{object}{An object of class \code{sanssouci_data}}
+\item{object}{An object of class \code{sanssouci_data}.}
 
-\item{alpha}{A numeric value in \verb{[0,1]}, the target (JER) risk}
+\item{alpha}{A numeric value in \verb{[0,1]}, the target (JER) risk.}
 
 \item{method}{A character value:
 \itemize{
@@ -55,11 +55,11 @@ numbers/proportions of true/false positives. \code{truth} must be available in
 }}
 
 \item{p_cdfs}{list of cumulative distribution functions for
-\code{method = "Heterogeneous Simes"}}
+\code{method = "Heterogeneous Simes"}. Not use currently.}
 
 \item{max_step_down}{A numeric value, the maximum number of steps down to
 perform. Defaults to 10 (but the algorithm generally converges in 1 or 2
-steps).}
+steps). Please set \code{step_down = TRUE} to use it.}
 
 \item{verbose}{A boolean value: should extra info be printed? Defaults to
 \code{FALSE}.}

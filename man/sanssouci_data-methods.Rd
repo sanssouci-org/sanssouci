@@ -12,7 +12,6 @@
 \alias{get_truth.sanssouci_data}
 \alias{get_fold_changes.sanssouci_data}
 \alias{print.sanssouci_data}
-\alias{fit.sanssouci_data}
 \title{\code{get_p_values}: get p-values}
 \usage{
 \method{get_p_values}{sanssouci_data}(object)
@@ -36,16 +35,6 @@
 \method{get_fold_changes}{sanssouci_data}(object)
 
 \method{print}{sanssouci_data}(x, ..., verbose = FALSE)
-
-\method{fit}{sanssouci_data}(
-  object,
-  alpha,
-  setting = c("kFWER", "level sets", "structured"),
-  method,
-  adapt = FALSE,
-  step_down = FALSE,
-  ...
-)
 }
 \arguments{
 \item{object}{An object of class \code{sanssouci_data}}
@@ -55,24 +44,6 @@
 \item{...}{Not used}
 
 \item{verbose}{Should detailed output be printed? Defaults to FALSE}
-
-\item{alpha}{A numeric value in \verb{[0,1]}, the target (JER) risk}
-
-\item{setting}{A character value, the considered setting for JER control.
-\itemize{
-\item \code{"kFWER"}: joint k-Family-Wise Error Rate control (Blanchard et al. 2020)
-\item \code{"level sets"}: not implemented yet.
-\item \code{"structured"}: structured hypotheses (Durand et al. 2020)
-}}
-
-\item{method}{A character value, the method used to obtain JER control for a
-given setting. See \link{fit_kfwer.sanssouci_data}, \link{fit_levelsets.sanssouci_data}
-and \link{fit_structured.sanssouci_data}.}
-
-\item{adapt}{A boolean value. Not implemented yet.}
-
-\item{step_down}{A boolean value: should the step-down version of the
-reference family be computed? Defaults to \code{FALSE}}
 }
 \description{
 \code{get_p_values}: get p-values
@@ -95,18 +66,4 @@ linear model test)
 \code{get_truth}: get truth
 
 Print 'sanssouci_data' objects
-
-Fit Joint Error Rate Controlling Reference Family
-}
-\references{
-Blanchard, G., Neuvial, P., & Roquain, E. (2020).
-Post hoc confidence bounds on false positives using reference families.
-Annals of Statistics, 48(3), 1281-1303.
-
-Durand, G., Blanchard, G., Neuvial, P., & Roquain, E. (2020).
-Post hoc false positive control for structured hypotheses.
-
-Enjalbert-Courrech, N. & Neuvial, P. (2022). Powerful and
-interpretable control of false discoveries in two-group differential
-expression studies. Bioinformatics. doi: 10.1093/bioinformatcs/btac693
 }

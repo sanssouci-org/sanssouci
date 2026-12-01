@@ -14,9 +14,9 @@
 )
 }
 \arguments{
-\item{object}{An object of class \code{sanssouci_data}}
+\item{object}{An object of class \code{sanssouci_data}.}
 
-\item{alpha}{A numeric value in \verb{[0,1]}, the target (JER) risk}
+\item{alpha}{A numeric value in \verb{[0,1]}, the target (JER) risk.}
 
 \item{method}{A character value, the method used to obtain JER control for a
 given setting. See \link{fit_kfwer.sanssouci_data}, \link{fit_levelsets.sanssouci_data}
@@ -26,8 +26,6 @@ and \link{fit_structured.sanssouci_data}.}
 
 \item{step_down}{A boolean value: should the step-down version of the
 reference family be computed? Defaults to \code{FALSE}}
-
-\item{...}{Not used}
 }
 \description{
 Fit Joint Error Rate with ...

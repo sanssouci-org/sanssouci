@@ -1,7 +1,7 @@
 #' Create an object of class 'ref_family_kfwer'
 #'
 #' @details
-#' All parameters are output of [fit_kfwer] function. Type of parameters are
+#' All parameters are "output" of [fit_kfwer] function. Type of parameters are
 #' indicative for the package but there is no control in the function
 #' `new_ref_family_kfwer`. Parameters could be NULL (but must be specified to
 #'  NULL).
@@ -60,8 +60,11 @@ get_p_values.ref_family_kfwer <- function(object) {
   object$p_values
 }
 
+#' @describeIn all-generics Get thresholds
+#' @param object An object. See individual methods for specifics
+#' @export
 get_thresholds <- function(object) UseMethod("get_thresholds")
-#' `get_thresholds`: get thresholds
+#' `get_thresholds`: get thresholds of ref_family_kfwer
 #'
 #' @rdname ref_family_kfwer-methods
 #' @param object An object of class `ref_family_kfwer`
@@ -70,6 +73,9 @@ get_thresholds.ref_family_kfwer <- function(object) {
   object$thr
 }
 
+#' @describeIn all-generics Get template name
+#' @param object An object. See individual methods for specifics
+#' @export
 get_templates <- function(object) UseMethod("get_templates")
 #' `get_templates`: get template name
 #'
@@ -116,11 +122,11 @@ fit_kfwer <- function(object, alpha, method, ...) UseMethod("fit_kfwer")
 #'   - `Notip` A learn family from Blain et al. 2023. Not currently implemented.
 #'
 #' @param p_cdfs list of cumulative distribution functions for
-#' `method = "Heterogeneous Simes"`
+#' `method = "Heterogeneous Simes"`. Not use currently.
 #'
 #' @param max_step_down A numeric value, the maximum number of steps down to
 #'   perform. Defaults to 10 (but the algorithm generally converges in 1 or 2
-#'   steps).
+#'   steps). Please set `step_down = TRUE` to use it.
 #' @param verbose A boolean value: should extra info be printed? Defaults to
 #'   `FALSE`.
 #' @param ... no used.
@@ -369,7 +375,7 @@ fit_kfwer.sanssouci_data <- function(object,
 #' @param fold_changes An optional vector of fold changes, of the same length
 #' as `n_hyp(sanssouci_data)`, used for volcano_plot x-axis.
 #' If not specified, `get_fold_changes(sanssouci_data)` is used.
-#' @param p_values A vector of p-values, of the same length as `n_hyp(x)`,
+#' @param p_values A vector of p-values, of the same length as `get_n_hyp(x)`,
 #' used for volcano_plot y-axis. If not specified, `get_p_values(x)` is used
 #' @inheritParams volcano_plot.numeric
 #'

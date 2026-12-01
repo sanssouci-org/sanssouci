@@ -18,7 +18,7 @@
 \description{
 \code{get_p_values}: get p-values
 
-\code{get_thresholds}: get thresholds
+\code{get_thresholds}: get thresholds of ref_family_kfwer
 
 \code{get_templates}: get template name
 }

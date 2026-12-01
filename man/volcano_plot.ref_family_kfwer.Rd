@@ -33,7 +33,7 @@ chosen in \code{sanssouci_data$contrast_name}.}
 as \code{n_hyp(sanssouci_data)}, used for volcano_plot x-axis.
 If not specified, \code{get_fold_changes(sanssouci_data)} is used.}
 
-\item{p_values}{A vector of p-values, of the same length as \code{n_hyp(x)},
+\item{p_values}{A vector of p-values, of the same length as \code{get_n_hyp(x)},
 used for volcano_plot y-axis. If not specified, \code{get_p_values(x)} is used}
 
 \item{p}{A numeric value, the p-value threshold under which features are

@@ -14,10 +14,10 @@
 )
 }
 \arguments{
-\item{object}{An object of class 'sanssouci_data'}
+\item{object}{An object of class \code{sanssouci_data}.}
 
 \item{selection}{A subset of indices in \code{1:m}. By default, all indices are
-selected}
+selected.}
 
 \item{what}{A character vector, the names of the post hoc bounds to be
 computed, among:
@@ -32,10 +32,11 @@ significant items
 significant items
 }
 
-Defaults to \code{c("TP", "FDP")}}
+Defaults to \code{c("TP", "FDP")}.}
 
-\item{all}{A logical value: should the bounds for all ordered subsets of \code{S}
-be returned? If \code{FALSE} (the default), only the bound for \code{S} is returned}
+\item{all}{A logical value: should the bounds for all ordered subsets of
+\code{selection} be returned? If \code{FALSE} (the default), only the bound for
+\code{selection} is returned}
 
 \item{contrast_name}{A character value, the selected contrast.
 Should be chosen in \code{x$input$contrast_name}.}
@@ -44,7 +45,8 @@ Should be chosen in \code{x$input$contrast_name}.}
 }
 \value{
 If \code{all} is \code{FALSE} (the default), only the value of the bound is
-returned. Otherwise, a \code{data.frame} is return, with |S| rows and 4 columns:
+returned. Otherwise, a \code{data.frame} is return, with |\code{selection}| * |what|
+rows and 4 columns:
 \itemize{
 \item x: Number of most significant items selected
 \item label: Label for the procedure, typically of the form 'family(param)'
