@@ -2,6 +2,12 @@
 Package: sanssouci
 ==================
 
+Version 0.18.0
+
+* Add new global object to perform lambda calibration (old SansSouci object)
+and structured hypotheses (old SansSouciStruct object). Old object are yet
+available.
+
 Version 0.17.0
 
 * Consistency: application of naming convensions (mainly snake_case) (#157)
