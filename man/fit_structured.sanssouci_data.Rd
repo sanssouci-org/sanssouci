@@ -14,7 +14,9 @@
 \item{method}{A character value...}
 
 \item{step_down}{A boolean value: should the step-down version of the
-reference family be computed? Defaults to \code{FALSE}}
+reference family be computed? Defaults to \code{FALSE}.}
+
+\item{...}{not used.}
 }
 \value{
 An object of class \code{ref_family_structured}.

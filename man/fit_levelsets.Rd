@@ -14,6 +14,8 @@ fit_levelsets(object, alpha, method, ...)
 \item{method}{A character value, the method used to obtain JER control for a
 given setting. See \link{fit_kfwer.sanssouci_data}, \link{fit_levelsets.sanssouci_data}
 and \link{fit_structured.sanssouci_data}.}
+
+\item{...}{not used.}
 }
 \description{
 Fit Joint Error Rate with ...

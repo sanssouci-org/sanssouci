@@ -422,13 +422,15 @@ print.sanssouci_data <- function(x, ..., verbose = FALSE) {
 #' @param setting A character value, the considered setting for JER control.
 #'   * `"kFWER"`: joint k-Family-Wise Error Rate control (Blanchard et al. 2020)
 #'   * `"level sets"`: not implemented yet.
-#'   * `"structured"`: structured hypotheses (Durand et al. 2020)
+#'   * `"structured"`: structured hypotheses (Durand et al. 2020).
 #' @param method A character value, the method used to obtain JER control for a
 #' given setting. See [fit_kfwer.sanssouci_data], [fit_levelsets.sanssouci_data]
 #' and [fit_structured.sanssouci_data].
 #' @param adapt A boolean value. Not implemented yet.
 #' @param step_down A boolean value: should the step-down version of the
-#'   reference family be computed? Defaults to `FALSE`
+#'   reference family be computed? Defaults to `FALSE`.
+#' @param ... not used.
+#'
 #' @references Blanchard, G., Neuvial, P., & Roquain, E. (2020).
 #' Post hoc confidence bounds on false positives using reference families.
 #' Annals of Statistics, 48(3), 1281-1303.

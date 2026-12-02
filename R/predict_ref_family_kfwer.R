@@ -32,7 +32,6 @@
 #' - stat: Type of post hoc bound, as specified by argument `bound`.
 #'
 #' @importFrom stats predict
-#' @importFrom rlang missing_arg is_missing
 #' @export
 #' @examples
 #' data(expr_ALL, package = "sanssouci.data")

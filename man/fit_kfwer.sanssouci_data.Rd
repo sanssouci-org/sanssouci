@@ -34,7 +34,7 @@
 \item{adapt}{A boolean value. Not implemented yet.}
 
 \item{step_down}{A boolean value: should the step-down version of the
-reference family be computed? Defaults to \code{FALSE}}
+reference family be computed? Defaults to \code{FALSE}.}
 
 \item{n_permutations}{An integer value, the number of permutations to be
 performed for lambda-calibration. Defaults to 1000.}

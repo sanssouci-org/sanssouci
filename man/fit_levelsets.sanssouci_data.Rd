@@ -25,7 +25,9 @@ and \link{fit_structured.sanssouci_data}.}
 \item{adapt}{A boolean value. Not implemented yet.}
 
 \item{step_down}{A boolean value: should the step-down version of the
-reference family be computed? Defaults to \code{FALSE}}
+reference family be computed? Defaults to \code{FALSE}.}
+
+\item{...}{not used.}
 }
 \description{
 Fit Joint Error Rate with ...

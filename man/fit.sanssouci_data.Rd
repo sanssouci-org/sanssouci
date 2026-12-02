@@ -23,7 +23,7 @@
 \itemize{
 \item \code{"kFWER"}: joint k-Family-Wise Error Rate control (Blanchard et al. 2020)
 \item \code{"level sets"}: not implemented yet.
-\item \code{"structured"}: structured hypotheses (Durand et al. 2020)
+\item \code{"structured"}: structured hypotheses (Durand et al. 2020).
 }}
 
 \item{method}{A character value, the method used to obtain JER control for a
@@ -33,7 +33,9 @@ and \link{fit_structured.sanssouci_data}.}
 \item{adapt}{A boolean value. Not implemented yet.}
 
 \item{step_down}{A boolean value: should the step-down version of the
-reference family be computed? Defaults to \code{FALSE}}
+reference family be computed? Defaults to \code{FALSE}.}
+
+\item{...}{not used.}
 }
 \value{
 Depending of \code{setting} value, an object of class \code{ref_family_kfwer}
