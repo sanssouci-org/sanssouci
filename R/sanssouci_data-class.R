@@ -318,6 +318,16 @@ get_test_fun.sanssouci_data <- function(object) {
   object$test_fun
 }
 
+get_test_fun_name <- function(object) UseMethod("get_test_fun_name")
+#' `get_test_fun_name`: get test function name
+#'
+#' @rdname sanssouci_data-methods
+#' @param object An object of class `sanssouci_data`
+#' @export
+get_test_fun_name.sanssouci_data <- function(object) {
+  object$test_fun_name
+}
+
 get_test_type <- function(object) UseMethod("get_test_type")
 #' `get_test_type`: get type of test (one sample, two sample, correlation test,
 #' linear model test)

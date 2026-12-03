@@ -6,6 +6,7 @@
 \alias{get_n_hyp.sanssouci_data}
 \alias{get_n_obs.sanssouci_data}
 \alias{get_test_fun.sanssouci_data}
+\alias{get_test_fun_name.sanssouci_data}
 \alias{get_test_type.sanssouci_data}
 \alias{get_groups_to_permute.sanssouci_data}
 \alias{get_y.sanssouci_data}
@@ -23,6 +24,8 @@
 \method{get_n_obs}{sanssouci_data}(object)
 
 \method{get_test_fun}{sanssouci_data}(object)
+
+\method{get_test_fun_name}{sanssouci_data}(object)
 
 \method{get_test_type}{sanssouci_data}(object)
 
@@ -55,6 +58,8 @@
 \code{get_n_obs}: get number of observations
 
 \code{get_test_fun}: get test function
+
+\code{get_test_fun_name}: get test function name
 
 \code{get_test_type}: get type of test (one sample, two sample, correlation test,
 linear model test)
