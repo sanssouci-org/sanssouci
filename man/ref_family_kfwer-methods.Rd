@@ -4,6 +4,7 @@
 \alias{get_p_values.ref_family_kfwer}
 \alias{get_thresholds.ref_family_kfwer}
 \alias{get_templates.ref_family_kfwer}
+\alias{get_n_permutations.ref_family_kfwer}
 \title{\code{get_p_values}: get p-values}
 \usage{
 \method{get_p_values}{ref_family_kfwer}(object)
@@ -11,6 +12,8 @@
 \method{get_thresholds}{ref_family_kfwer}(object)
 
 \method{get_templates}{ref_family_kfwer}(object)
+
+\method{get_n_permutations}{ref_family_kfwer}(object)
 }
 \arguments{
 \item{object}{An object of class \code{ref_family_kfwer}}
@@ -21,4 +24,6 @@
 \code{get_thresholds}: get thresholds of ref_family_kfwer
 
 \code{get_templates}: get template name
+
+\code{get_n_permutations}: get number of permutation
 }

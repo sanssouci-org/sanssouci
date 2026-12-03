@@ -86,6 +86,20 @@ get_templates.ref_family_kfwer <- function(object) {
   object$parameters$template
 }
 
+#' @describeIn all-generics Get number of permutation for k-FWER and lambda
+#' calibration method
+#' @param object An object. See individual methods for specifics
+#' @export
+get_n_permutations <- function(object) UseMethod("get_n_permutations")
+#' `get_n_permutations`: get number of permutation
+#'
+#' @rdname ref_family_kfwer-methods
+#' @param object An object of class `ref_family_kfwer`
+#' @export
+get_n_permutations.ref_family_kfwer <- function(object) {
+  object$parameters$n_permutations
+}
+
 
 #' Fit Joint Error Rate with k-Family Wise Error Rate
 #'
@@ -227,7 +241,7 @@ fit_kfwer.sanssouci_data <- function(object,
       )
     }
     if (!is.numeric(n_permutations) ||
-          (is.numeric(n_permutations) && n_permutations < 0)) {
+      (is.numeric(n_permutations) && n_permutations < 0)) {
       stop("n_permutations must be a positive integer")
     }
 
