@@ -13,6 +13,7 @@
 \alias{get_thresholds}
 \alias{get_templates}
 \alias{get_n_permutations}
+\alias{get_y}
 \alias{get_truth}
 \title{Generic functions for S3 class SansSouci}
 \usage{
@@ -35,6 +36,8 @@ get_thresholds(object)
 get_templates(object)
 
 get_n_permutations(object)
+
+get_y(object)
 
 get_truth(object)
 
@@ -68,6 +71,8 @@ Generic functions for S3 class SansSouci
 
 \item \code{get_n_permutations()}: Get number of permutation for k-FWER and lambda
 calibration method
+
+\item \code{get_y()}: Get vector of truth
 
 \item \code{get_truth()}: Get vector of truth
 

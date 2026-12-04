@@ -349,6 +349,9 @@ get_groups_to_permute.sanssouci_data <- function(object) {
   object$groups
 }
 
+#' @describeIn all-generics Get vector of truth
+#' @param object An object. See individual methods for specifics
+#' @export
 get_y <- function(object) UseMethod("get_y")
 #' `get_y`: get Y
 #'
