@@ -308,6 +308,9 @@ get_n_obs.sanssouci_data <- function(object) {
   object$n_obs
 }
 
+#' @describeIn all-generics Get vector of truth
+#' @param object An object. See individual methods for specifics
+#' @export
 get_test_fun <- function(object) UseMethod("get_test_fun")
 #' `get_test_fun`: get test function
 #'
