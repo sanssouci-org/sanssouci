@@ -76,8 +76,8 @@ test_that("'fit_kfwer' with Simes resets template and K", {
   obj <- make_cont_obj()
   expect_message(
     res <- fit_kfwer(obj,
-      alpha = 0.1, method = "Simes",
-      template = "Beta"
+                     alpha = 0.1, method = "Simes",
+                     template = "Beta"
     ),
     "With method = 'Simes', template is set to 'Simes'"
   )
@@ -133,8 +133,8 @@ test_that("'fit_kfwer' messages when p_cdfs is given for other methods", {
   obj <- make_cont_obj()
   expect_message(
     res <- fit_kfwer(obj,
-      alpha = 0.1, method = "Simes",
-      p_cdfs = list(function(x) x)
+                     alpha = 0.1, method = "Simes",
+                     p_cdfs = list(function(x) x)
     ),
     "'p_cdfs' only used for method 'Heterogeneous Simes'"
   )
@@ -177,8 +177,8 @@ test_that("'fit_kfwer' rejects the 'Notip' template", {
   obj <- make_cont_obj()
   expect_error(
     fit_kfwer(obj,
-      alpha = 0.1, method = "lambda-calibration",
-      template = "Notip"
+              alpha = 0.1, method = "lambda-calibration",
+              template = "Notip"
     ),
     "'Notip' template is not currently implemented"
   )
@@ -255,8 +255,8 @@ test_that("'fit_kfwer' with the Oracle template requires truth", {
   obj <- make_cont_obj()
   expect_error(
     fit_kfwer(obj,
-      alpha = 0.1, method = "lambda-calibration",
-      template = "Oracle"
+              alpha = 0.1, method = "lambda-calibration",
+              template = "Oracle"
     ),
     "Please provide truth in new_sanssouci_data"
   )
@@ -356,8 +356,8 @@ test_that("'fit_kfwer' calibrates for each test type", {
     sample(1:n, n, replace = TRUE)
   )
   p0 <- get_test_fun(obj)(get_y(obj),
-    groups = null_groups,
-    alternative = "two.sided")
+                          groups = null_groups,
+                          alternative = "two.sided")
   cal <- calibrate0(p0 = p0$p_value, m = m, alpha = 0.1, family = "Simes", K = 5)
   expect_identical(res$lambda, cal$lambda)
   expect_identical(res$thr, cal$thr)
@@ -372,32 +372,32 @@ test_that("fit_kfwer' return error with wrong parameters", {
   expect_error(fit_kfwer(ssd_obj, alpha = 0.1, step_down = "tartampion"))
   expect_error(
     fit_kfwer(ssd_obj,
-      alpha = 0.1, method = "lambda-calibration",
-      n_permutations = "tartampion"
+              alpha = 0.1, method = "lambda-calibration",
+              n_permutations = "tartampion"
     ),
     "n_permutations must be a positive integer"
   )
   expect_error(
     fit_kfwer(ssd_obj,
-      alpha = 0.1, method = "lambda-calibration",
-      n_permutations = -1
+              alpha = 0.1, method = "lambda-calibration",
+              n_permutations = -1
     ),
     "n_permutations must be a positive integer"
   )
   expect_error(fit_kfwer(ssd_obj,
-    alpha = 0.1, method = "lambda-calibration",
-    K = "tartampion", n_permutations = 2
+                         alpha = 0.1, method = "lambda-calibration",
+                         K = "tartampion", n_permutations = 2
   ))
   expect_error(fit_kfwer(ssd_obj,
-    alpha = 0.1, method = "lambda-calibration",
-    n_permutations = 10,
-    K = -1
+                         alpha = 0.1, method = "lambda-calibration",
+                         n_permutations = 10,
+                         K = -1
   ))
   expect_message(res <- fit_kfwer(ssd_obj,
-    alpha = 0.1,
-    method = "lambda-calibration",
-    n_permutations = 10,
-    K = get_n_hyp(ssd_obj) + 10
+                                  alpha = 0.1,
+                                  method = "lambda-calibration",
+                                  n_permutations = 10,
+                                  K = get_n_hyp(ssd_obj) + 10
   ))
 })
 
@@ -410,7 +410,7 @@ test_that("'volcano_plot.ref_family_kfwer' produces a ggplot", {
   obj <- new_sanssouci_data(Y = Y, X = groups)
   res <- fit_kfwer(obj, alpha = 0.1, method = "Simes")
 
-  vp <- volcano_plot(x = res, sanssouci_data = obj)
+  vp <- volcano_plot(x = obj, ref_family_kfwer_obj = res)
   expect_s3_class(vp, "ggplot")
 })
 
@@ -422,7 +422,7 @@ test_that("'volcano_plot.ref_family_kfwer' rejects invalid contrasts", {
   res <- fit_kfwer(obj, alpha = 0.1, method = "Simes")
 
   expect_error(
-    volcano_plot(x = res, sanssouci_data = obj, contrast_name = "bad"),
+    volcano_plot(x = obj, ref_family_kfwer_obj = res, contrast_name = "bad"),
     "Choose a contrast in Correlation test"
   )
 })
@@ -436,8 +436,22 @@ test_that("'volcano_plot.ref_family_kfwer' rejects one-sample tests", {
   res <- fit_kfwer(obj, alpha = 0.1, method = "Simes")
 
   expect_error(
-    volcano_plot(x = res, sanssouci_data = obj),
+    volcano_plot(x = obj, ref_family_kfwer_obj = res),
     "Can't do a volcano plot for one-sample tests!"
+  )
+})
+
+test_that("'volcano_plot.sanssouci_data' rejects ref_family_kfwer", {
+  m <- 54
+  n <- 132
+  set.seed(20262006)
+  Y <- matrix(rnorm(m * n), nrow = m)
+  obj <- new_sanssouci_data(Y = Y,
+                            X = sample(c(0, 1), n, replace = TRUE))
+
+  expect_error(
+    volcano_plot(x = obj, ref_family_kfwer_obj = "a"),
+    "'ref_family_kfwer_obj' must be a 'ref_family_kfwer' object."
   )
 })
 
@@ -449,7 +463,7 @@ test_that("'volcano_plot.ref_family_kfwer' works on a two samples contrast", {
   obj <- new_sanssouci_data(Y = Y, X = sample(c(0, 1), n, replace = TRUE))
   res <- fit_kfwer(obj, alpha = 0.1, method = "Simes")
 
-  vp <- volcano_plot(x = res, sanssouci_data = obj)
+  vp <- volcano_plot(x = obj, ref_family_kfwer_obj = res)
   expect_s3_class(vp, "ggplot")
 })
 
@@ -469,6 +483,7 @@ test_that("'volcano_plot.ref_family_kfwer' works on a linear model contrast", {
   obj <- new_sanssouci_data(Y = eps, X = t(Xm), contrast = C)
   res <- fit_kfwer(obj, alpha = 0.1, method = "Simes")
 
-  vp <- volcano_plot(x = res, sanssouci_data = obj, contrast_name = "beta_0")
+  vp <- volcano_plot(x = obj, ref_family_kfwer_obj = res,
+                     contrast_name = "beta_0")
   expect_s3_class(vp, "ggplot")
 })

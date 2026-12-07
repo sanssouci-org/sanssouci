@@ -31,12 +31,13 @@ Generate one-sided p-values associated to a given signal with equi-correlated
 noise
 }
 \examples{
+
 m <- 100
 s <- 10
 K1 <- floor(m / (s * 4))
 d <- 1
 barmu <- 4
-dd <- dyadic_from_window_size(m, s, method = 2)
+dd <- dyadic_from_window_size(m, s, flavor = 2)
 leaf_list <- dd$leaf_list
 mu <- gen_mu_leaves(
   m = m, K1 = K1, d = d, grouped = FALSE,

@@ -81,6 +81,6 @@ a <- new_sanssouci_data(Y = expr_ALL, X = groups)
 res <- fit_kfwer(object = a, alpha = 0.1, method = "Simes")
 res <- fit_kfwer(a,
   alpha = 0.1, method = "lambda-calibration",
-  step_down = TRUE
+  step_down = TRUE, n_permutations = 10
 )
 }

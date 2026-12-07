@@ -12,6 +12,7 @@ set_struct <- function(object, ...) UseMethod("set_struct")
 #' @param s TODO-GD ...
 #' @param H TODO-GD ...
 #' @param flavor TODO-GD ...
+#' @param ... TODO-GD ... (maybe unsued?)
 #'
 #' @returns TODO-GD
 #' @export
@@ -24,7 +25,8 @@ set_struct.sanssouci_data <- function(
   leaf_list = NULL,
   s = NULL,
   H = NULL,
-  flavor = 2
+  flavor = 2,
+  ...
 ) {
   m <- get_n_hyp(object)
   if (!is.null(forest_structure) && !is.null(leaf_list)) {

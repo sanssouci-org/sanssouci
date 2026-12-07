@@ -64,6 +64,7 @@ table(groups)
 a <- new_sanssouci_data(Y = expr_ALL, X = groups, test = row_welch_tests)
 
 res <- fit_kfwer(a, alpha = 0.1, method = "Simes")
-res <- fit_kfwer(a, alpha = 0.1, method = "lambda-calibration")
+res <- fit_kfwer(a, alpha = 0.1, method = "lambda-calibration",
+                 n_permutations = 10)
 res_pred <- predict(res, all = FALSE)
 }

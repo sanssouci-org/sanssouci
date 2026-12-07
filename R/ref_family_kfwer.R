@@ -157,7 +157,7 @@ fit_kfwer <- function(object, alpha, method, ...) UseMethod("fit_kfwer")
 #' res <- fit_kfwer(object = a, alpha = 0.1, method = "Simes")
 #' res <- fit_kfwer(a,
 #'   alpha = 0.1, method = "lambda-calibration",
-#'   step_down = TRUE
+#'   step_down = TRUE, n_permutations = 10
 #' )
 fit_kfwer.sanssouci_data <- function(object,
                                      alpha,
@@ -382,15 +382,12 @@ fit_kfwer.sanssouci_data <- function(object,
 
 #' Volcano plot for a `ref_family_kfwer` object
 #'
-#' @param x A `ref_family_kfwer` object
-#' @param sanssouci_data A `sanssouci_data` object used to obtain `x`.
+#' @param x A `sanssouci_data` object used to obtain `ref_family_kfwer`.
+#' @param ref_family_kfwer_obj A `ref_family_kfwer` object fitted from the
+#' `sanssouci_data` object `x` (see [fit] for more detail).
 #' @param contrast_name A character value, the selected contrast. Should be
-#' chosen in `sanssouci_data$contrast_name`.
-#' @param fold_changes An optional vector of fold changes, of the same length
-#' as `n_hyp(sanssouci_data)`, used for volcano_plot x-axis.
-#' If not specified, `get_fold_changes(sanssouci_data)` is used.
-#' @param p_values A vector of p-values, of the same length as `get_n_hyp(x)`,
-#' used for volcano_plot y-axis. If not specified, `get_p_values(x)` is used
+#' chosen in `sanssouci_data$contrast_name`. This must be one of rownames of
+#' `get_p_values(ref_family_kfwer_obj)` and `get_p_values(x)`.
 #' @inheritParams volcano_plot.numeric
 #'
 #' @returns A ggplot2 object, the volcano plot.
@@ -400,18 +397,14 @@ fit_kfwer.sanssouci_data <- function(object,
 #' data(expr_ALL, package = "sanssouci.data")
 #' groups <- ifelse(colnames(expr_ALL) == "NEG", 0, 1)
 #' table(groups)
-#' a <- new_sanssouci_data(Y = expr_ALL, X = groups)
+#' ssd <- new_sanssouci_data(Y = expr_ALL, X = groups)
 #'
-#' res <- fit_kfwer(object = a, alpha = 0.1, method = "Simes")
-#' volcano_plot(x = res, sanssouci_data = a, p = 0.05, r = 0.5)
-volcano_plot.ref_family_kfwer <- function(
+#' res <- fit_kfwer(object = ssd, alpha = 0.1, method = "Simes")
+#' volcano_plot(x = ssd, ref_family_kfwer_obj = res, p = 0.05, r = 0.5)
+volcano_plot.sanssouci_data <- function(
   x,
-  sanssouci_data,
-  contrast_name = sanssouci_data$contrast_name[1],
-  fold_changes = get_fold_changes(sanssouci_data)[
-    contrast_name,
-  ],
-  p_values = get_p_values(sanssouci_data)[contrast_name, ],
+  ref_family_kfwer_obj,
+  contrast_name = x$contrast_name[1],
   p = 1, q = 1, r = 0,
   cex = c(0.4, 1.5),
   col = c("#33333333", "#FF0000", "#FF666633"),
@@ -419,26 +412,38 @@ volcano_plot.ref_family_kfwer <- function(
   ylim = NULL,
   ...
 ) {
-  ref_family_obj <- x
-  if (!(contrast_name %in% rownames(get_p_values(ref_family_obj)))) {
-    stop(paste(
-      "Choose a contrast in",
-      paste(rownames(get_p_values(ref_family_obj)),
-        collapse = ", "
-      )
-    ))
-  }
-  fold_changes <- force(fold_changes)
-  p_values <- force(p_values)
+  sanssouci_data <- x
 
   if (get_test_type(sanssouci_data) == "1 sample") {
     stop("Can't do a volcano plot for one-sample tests!")
   }
+
+  if(!inherits(ref_family_kfwer_obj, "ref_family_kfwer")){
+    stop("'ref_family_kfwer_obj' must be a 'ref_family_kfwer' object.")
+  }
+
+  if (!(contrast_name %in% rownames(get_p_values(ref_family_kfwer_obj)))) {
+    stop(paste(
+      "Choose a contrast in",
+      paste(rownames(get_p_values(ref_family_kfwer_obj)),
+        collapse = ", "
+      )
+    ))
+  }
+  fold_changes <- get_fold_changes(sanssouci_data)[contrast_name, ]
+  p_values <- get_p_values(sanssouci_data)[contrast_name, ]
+
+  if(is.null(fold_changes)){
+    stop("'x' must
+         provides a Fold Change vector contains in x$estimate.")
+  }
+
+
   m <- sanssouci_data$n_dimensions
   stopifnot(m == length(fold_changes))
   stopifnot(m == length(p_values))
-  p_values_bound <- get_p_values(ref_family_obj)[contrast_name, ]
-  thr <- get_thresholds(ref_family_obj)[1:m]
+  p_values_bound <- get_p_values(ref_family_kfwer_obj)[contrast_name, ]
+  thr <- get_thresholds(ref_family_kfwer_obj)[1:m]
   # we select at most m hypotheses here
 
   vp <- volcano_plot(

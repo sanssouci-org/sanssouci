@@ -10,7 +10,8 @@
   leaf_list = NULL,
   s = NULL,
   H = NULL,
-  flavor = 2
+  flavor = 2,
+  ...
 )
 }
 \arguments{
@@ -25,6 +26,8 @@
 \item{H}{TODO-GD ...}
 
 \item{flavor}{TODO-GD ...}
+
+\item{...}{TODO-GD ... (maybe unsued?)}
 }
 \value{
 TODO-GD

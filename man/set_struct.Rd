@@ -8,6 +8,8 @@ set_struct(object, ...)
 }
 \arguments{
 \item{object}{A \code{sanssouci_data} object}
+
+\item{...}{TODO-GD ... (maybe unsued?)}
 }
 \description{
 Set structure in \code{sanssouci_data} object
