@@ -205,6 +205,8 @@ new_sanssouci_data <- function(Y = NULL,
         )
       }
 
+      n_hypotheses <- D * L
+
       res_test <- test_fun(Y, groups, alternative = alternative)
       p_values <- res_test$p_value
       if (is.vector(p_values)) {
@@ -257,7 +259,7 @@ new_sanssouci_data <- function(Y = NULL,
       struct = struct,
       n_dimensions = D,
       n_contrasts = L,
-      n_hypotheses = D * L,
+      n_hypotheses = n_hypotheses,
       n_obs = n_obs,
       n_variables = P,
       test_fun = test_fun,
