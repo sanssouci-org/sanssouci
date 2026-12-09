@@ -2,10 +2,29 @@
 
 S3method(fit,SansSouci)
 S3method(fit,SansSouciStruct)
+S3method(fit,sanssouci_data)
+S3method(fit_kfwer,sanssouci_data)
+S3method(fit_levelsets,sanssouci_data)
+S3method(fit_structured,sanssouci_data)
 S3method(get_fold_changes,SansSouci)
+S3method(get_fold_changes,sanssouci_data)
+S3method(get_groups_to_permute,sanssouci_data)
+S3method(get_n_hyp,sanssouci_data)
+S3method(get_n_obs,sanssouci_data)
+S3method(get_n_permutations,ref_family_kfwer)
 S3method(get_nb_leaves,SansSouciStruct)
 S3method(get_p_values,SansSouci)
 S3method(get_p_values,SansSouciStruct)
+S3method(get_p_values,ref_family_kfwer)
+S3method(get_p_values,sanssouci_data)
+S3method(get_struct,sanssouci_data)
+S3method(get_templates,ref_family_kfwer)
+S3method(get_test_fun,sanssouci_data)
+S3method(get_test_fun_name,sanssouci_data)
+S3method(get_test_type,sanssouci_data)
+S3method(get_thresholds,ref_family_kfwer)
+S3method(get_truth,sanssouci_data)
+S3method(get_y,sanssouci_data)
 S3method(label,SansSouci)
 S3method(label,SansSouciStruct)
 S3method(n_hyp,SansSouci)
@@ -14,10 +33,14 @@ S3method(n_observations,SansSouci)
 S3method(plot,SansSouci)
 S3method(predict,SansSouci)
 S3method(predict,SansSouciStruct)
+S3method(predict,ref_family_kfwer)
 S3method(print,SansSouci)
+S3method(print,sanssouci_data)
+S3method(set_struct,sanssouci_data)
 S3method(thresholds,SansSouci)
 S3method(volcano_plot,SansSouci)
 S3method(volcano_plot,numeric)
+S3method(volcano_plot,sanssouci_data)
 export(SansSouci)
 export(SansSouciDyadic)
 export(SansSouciSim)
@@ -34,14 +57,24 @@ export(dyadic_from_height)
 export(dyadic_from_leaf_list)
 export(dyadic_from_window_size)
 export(fit)
+export(fit_kfwer)
+export(fit_levelsets)
+export(fit_structured)
 export(forest_completion)
 export(format_bounds)
 export(gen_mu_leaves)
 export(gen_mu_noleaves)
 export(gen_p_values)
 export(get_fold_changes)
+export(get_n_permutations)
 export(get_nb_leaves)
 export(get_p_values)
+export(get_templates)
+export(get_test_fun)
+export(get_test_fun_name)
+export(get_thresholds)
+export(get_truth)
+export(get_y)
 export(label)
 export(lm_test)
 export(max_fdp)
@@ -52,13 +85,15 @@ export(minibatch_row_test_fun)
 export(n_elements_forest_structure)
 export(n_hyp)
 export(n_observations)
+export(new_ref_family_levelsets)
+export(new_ref_family_structured)
+export(new_sanssouci_data)
 export(perm_stat)
 export(pivotal_stat)
 export(plot_conf_curve)
 export(posthoc_bound)
 export(posthoc_by_simes)
 export(pred_pathway_structured)
-export(pred_pathway_structured_naive)
 export(pred_subset_structured)
 export(pruning)
 export(row_binomial_tests)
@@ -67,6 +102,7 @@ export(row_pearson_correlation_tests)
 export(row_welch_tests)
 export(row_wilcoxon_tests)
 export(row_z_tests)
+export(set_struct)
 export(sim_gaussian)
 export(sim_gaussian_equi)
 export(sim_null_gaussian_equi)
@@ -85,31 +121,41 @@ export(t_linear)
 export(test_by_randomization)
 export(thresholds)
 export(volcano_plot)
-importFrom(Matrix,Matrix)
-importFrom(Matrix,isSymmetric)
-importFrom(Matrix,t)
+importFrom(Matrix,
+  Matrix,
+  isSymmetric,
+  t
+)
 importFrom(generics,fit)
-importFrom(graphics,abline)
-importFrom(graphics,legend)
-importFrom(graphics,rect)
-importFrom(graphics,title)
-importFrom(matrixStats,colMins)
-importFrom(matrixStats,rowMedians)
-importFrom(matrixStats,rowRanks)
-importFrom(matrixStats,rowTabulates)
+importFrom(graphics,
+  abline,
+  legend,
+  rect,
+  title
+)
+importFrom(matrixStats,
+  colMins,
+  rowMedians,
+  rowRanks,
+  rowTabulates
+)
 importFrom(matrixTests,row_cor_pearson)
-importFrom(rlang,.data)
-importFrom(rlang,is_missing)
-importFrom(rlang,missing_arg)
-importFrom(stats,dbinom)
-importFrom(stats,p.adjust)
-importFrom(stats,pbeta)
-importFrom(stats,pbinom)
-importFrom(stats,pnorm)
-importFrom(stats,predict)
-importFrom(stats,pt)
-importFrom(stats,qbeta)
-importFrom(stats,rbinom)
-importFrom(stats,rnorm)
-importFrom(stats,rpois)
+importFrom(rlang,
+  .data,
+  is_missing,
+  missing_arg
+)
+importFrom(stats,
+  dbinom,
+  p.adjust,
+  pbeta,
+  pbinom,
+  pnorm,
+  predict,
+  pt,
+  qbeta,
+  rbinom,
+  rnorm,
+  rpois
+)
 importFrom(utils,str)

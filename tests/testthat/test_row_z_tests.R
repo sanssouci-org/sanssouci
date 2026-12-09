@@ -8,7 +8,7 @@ test_that("consistency between row_z_tests and direct implementation", {
     stat <- sum(x) / sqrt(length(x))
     pnorm(stat, lower.tail = FALSE)
   })
-  expect_equal(zt$p_value[, 1], pvals)
+  expect_equal(zt$p_value, pvals)
 
   # Sign flipping
   B <- 10

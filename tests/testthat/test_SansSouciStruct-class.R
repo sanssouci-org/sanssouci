@@ -19,7 +19,7 @@ test_that("Correctness of the constructor of SansSouciStruct", {
     obj <- SansSouciDyadic(m, leaf_size = s, direction = direction)
     expect_s3_class(obj, "SansSouciStruct")
 
-    dd <- dyadic_from_window_size(m, s, method = dir12)
+    dd <- dyadic_from_window_size(m, s, flavor = dir12)
     obj1 <- SansSouciStruct(dd$forest_structure, dd$leaf_list)
     expect_s3_class(obj, "SansSouciStruct")
 
@@ -70,7 +70,6 @@ test_that("'fit.SansSouciStruct' reproduces the results of 'v_star'", {
     barmu = barmu, leaf_list = obj$input$leaves
   )
   mu_no <- gen_mu_noleaves(m = m, pi0 = 1, barmu = barmu)
-  gb <- gauss_bloc(barmu, 10)
 
   obj$input$truth <- as.numeric(mu != 0)
   p_values <- gen_p_values(m = m, mu = mu, rho = 0)

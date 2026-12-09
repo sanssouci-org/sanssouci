@@ -7,7 +7,7 @@
 #' is computed with confidence \code{1 - lambda},
 #' using the the \eqn{p}-values \code{p_values} associated to
 #' those hypotheses.
-#' The functions described here can be used as the \code{method} argument
+#' The functions described here can be used as the \code{FUN} argument
 #' of [structured_zetas()].
 #'
 #' @param p_values A vector of \eqn{p}-values.
@@ -153,22 +153,27 @@ n_elements_forest_structure <- function(forest_structure) {
 #' See [pred_subset_structured()] for more information.
 #' @param leaf_list A list of vectors representing the atoms of the forest
 #' structure. See [pred_subset_structured()] for more information.
-#' @param method A function with arguments \code{(p_values, lambda, ...)}
-#' that can
-#' compute an upper bound on the false positives in the region associated to
-#' the \eqn{p}-values \code{p_values} at confidence level \code{1 - lambda}.
-#' It can also be a list of such functions, where the \code{h}-th function
-#' is used at depth \code{h} in the tree structure, that is to the \eqn{R_k}'s
-#' represented by the elements found in \code{forest_structure[[h]]}.
-#' Finally, it can also be a list
-#' of lists of such functions, mimicking the structure
-#' of \code{forest_structure} itself,
-#' that is, \code{method[[h]][[j]]} is applied to the \eqn{R_k}
+#' @param FUN A function or a list.
+#' If a function, \code{FUN} must have arguments \code{(p_values, lambda, ...)}
+#' and
+#' computes an upper bound on the false positives in the region associated to
+#' the \eqn{p}-values \code{p_values} at confidence level \code{1 - lambda},
+#' see for example: [structured_zeta_dkwm()]. In that case,
+#' \code{FUN} will be applied to each region \eqn{R_k}.
+#' If a list, it must have the same length as \code{forest_structure}, and
+#' \code{FUN[[h]]} must be either a function as before or a list.
+#' If \code{FUN[[h]]} is a function, it is applied to each \eqn{R_k}
+#' represented by the elements found in \code{forest_structure[[h]]}, that is
+#' each \eqn{R_k} at depth \eqn{h} in the forest structure.
+#' If \code{FUN[[h]]} is a list, it must have the same
+#' length as \code{forest_structure[[h]]}, and in that case \code{FUN[[h]][[j]]}
+#' is a function as before and
+#' is applied to the \eqn{R_k}
 #' represented by \code{forest_structure[[h]][[j]]}.
 #' @param p_values A vector of \eqn{p}-values, must be of size \code{m},
 #' with \code{m} the highest element found in the vectors of \code{leaf_list}.
 #' @param alpha A target error level in \eqn{(0,1)}.
-#' @param stepdown A boolean, \code{FALSE} by default.
+#' @param step_down A boolean, \code{FALSE} by default.
 #' Whether to use the step-down refinement to try to
 #' produce smaller \eqn{\zeta_k}'s, see Details.
 #' @param verbose A boolean, \code{FALSE} by default.
@@ -203,25 +208,25 @@ n_elements_forest_structure <- function(forest_structure) {
 #' @export
 #' @examples
 #' m <- 1000
-#' dd <- dyadic_from_window_size(m, s = 10, method = 2)
+#' dd <- dyadic_from_window_size(m, s = 10, flavor = 2)
 #' leaf_list <- dd$leaf_list
 #' p_values <- runif(m)
 #' forest_structure <- dd$forest_structure
-#' method <- structured_zeta_trivial
+#' FUN <- structured_zeta_trivial
 #' zetas_list <- structured_zetas(
 #'   forest_structure,
 #'   leaf_list,
-#'   method,
+#'   FUN,
 #'   p_values,
 #'   alpha = 0.05
 #' )
 #' zetas_list
 structured_zetas <- function(forest_structure,
                              leaf_list,
-                             method,
+                             FUN,
                              p_values,
                              alpha,
-                             stepdown = FALSE,
+                             step_down = FALSE,
                              verbose = FALSE,
                              ...) {
   H <- length(forest_structure)
@@ -235,42 +240,39 @@ structured_zetas <- function(forest_structure,
     NEW_K <- K
     for (h in H:1) {
       current_depth <- forest_structure[[h]]
-      len <- length(current_depth)
-      zeta_inter <- numeric(len)
-      if (len > 0) {
-        for (k in 1:len) {
-          current_node <- current_depth[[k]]
-          extracted_p_values <- p_values[unlist(
+      zeta_inter <- numeric(length(current_depth))
+      for (k in seq_along(current_depth)) {
+        current_node <- current_depth[[k]]
+        extracted_p_values <- p_values[unlist(
+          leaf_list[current_node[1]:current_node[2]]
+        )]
+        args_zeta <- list(...)
+        if ("p_cdfs" %in% names(args_zeta)) {
+          args_zeta$p_cdfs <- args_zeta$p_cdfs[unlist(
             leaf_list[current_node[1]:current_node[2]]
           )]
-          args_zeta <- list(...)
-          if ("p_cdfs" %in% names(args_zeta)) {
-            args_zeta$p_cdfs <- args_zeta$p_cdfs[unlist(
-              leaf_list[current_node[1]:current_node[2]]
-            )]
-          }
-          if (typeof(method) == "list") {
-            if (typeof(method[[h]]) == "list") {
-              zeta_method <- method[[h]][[k]]
-            } else {
-              zeta_method <- method[[h]]
-            }
+        }
+        if (typeof(FUN) == "list") {
+          if (typeof(FUN[[h]]) == "list") {
+            zeta_function <- FUN[[h]][[k]]
           } else {
-            zeta_method <- method
+            zeta_function <- FUN[[h]]
           }
-          zeta_inter[k] <- do.call(
-            zeta_method,
-            c(
-              list(
-                p_values = extracted_p_values,
-                lambda = alpha / USAGE_K
-              ),
-              args_zeta
-            )
+        } else {
+          zeta_function <- FUN
+        }
+        zeta_inter[k] <- do.call(
+          zeta_function,
+          c(
+            list(
+              p_values = extracted_p_values,
+              lambda = alpha / USAGE_K
+            ),
+            args_zeta
           )
-          if (zeta_inter[k] == 0) {
-            NEW_K <- NEW_K - 1
-          }
+        )
+        if (zeta_inter[k] == 0) {
+          NEW_K <- NEW_K - 1
         }
       }
       zetas_list[[h]] <- zeta_inter
@@ -286,7 +288,7 @@ structured_zetas <- function(forest_structure,
         NEW_K
       ))
     }
-    continue <- stepdown && (NEW_K < USAGE_K) && (NEW_K > 0)
+    continue <- step_down && (NEW_K < USAGE_K) && (NEW_K > 0)
   }
   return(zetas_list)
 }
@@ -395,7 +397,8 @@ pred_subset_structured <- function(S, forest_structure, zetas_list, leaf_list) {
   # this way of initializing is much faster than the following naive approach,
   # the downside is that it heavily uses
   # that the elements of leaf_list are sorted
-  # naive approach: for (i in 1:n_leaves) vec[i] <- sum(S %in% leaf_list[[i]])
+  # naive approach:
+  # [code] for (i in 1:n_leaves) vec[i] <- sum(S %in% leaf_list[[i]])
   for (h in H:1) {
     # starting at H takes care of the minima
     # between zeta_k and card(S inter R_k)
@@ -413,8 +416,8 @@ pred_subset_structured <- function(S, forest_structure, zetas_list, leaf_list) {
 #' Prune a forest structure to speed up computations
 #'
 #' @description The pruned forest structure makes the computation
-#' of [pred_subset_structured()],
-#' [pred_pathway_structured()] and [pred_pathway_structured_naive()] faster.
+#' of [pred_subset_structured()] and
+#' [pred_pathway_structured()] faster.
 #'
 #' @param forest_structure A list of list representing the forest structure.
 #' See [pred_subset_structured()] for more information.
@@ -427,7 +430,6 @@ pred_subset_structured <- function(S, forest_structure, zetas_list, leaf_list) {
 #' If \code{TRUE}, will also prune atoms/leaves for
 #' which \eqn{\zeta_k \geq |R_k|},
 #' this makes the computation of [pred_subset_structured()]
-#' and [pred_pathway_structured_naive()]
 #' even faster but should not be used with [pred_pathway_structured()]
 #' because this needs the structure to be complete (i.e., with all its atoms).
 #' This is why the default option is \code{FALSE}.
@@ -601,18 +603,11 @@ delete_gaps <- function(forest_structure, zetas_list, leaf_list) {
 #' that possess the forest structure
 #' (see References).
 #'
-#' @details Two functions are available
-#' \describe{
-#' \item{\code{pred_pathway_structured_naive}}{
-#' Repeatedly calls [pred_subset_structured()] on each \eqn{S_t},
-#' which is not optimized and time-consuming,
-#' this should not be used in practice and is kept for testing purposes.
-#' }
-#' \item{\code{pred_pathway_structured}}{
-#' A fast and optimized version that leverage the fact that\eqn{S_{t+1}} is
+#' @details A fast and optimized algorithm that leverages
+#' the fact that\eqn{S_{t+1}} is
 #' the union of \eqn{S_t} and of a single hypothesis index.
 #' The algorithm needs to work on a complete forest,
-#' so this version first completes the forest
+#' so this implementation first completes the forest
 #' (unless told that the forest has already been completed,
 #' see [forest_completion()]),
 #' and the completion fails if the input is a pruned forest (see [pruning()]),
@@ -620,8 +615,6 @@ delete_gaps <- function(forest_structure, zetas_list, leaf_list) {
 #' it MUST be said so with the \code{is_pruned} argument
 #' so that the function skips completion
 #' (hence the pruned forest given as input must already be complete).
-#' }
-#' }
 #'
 #' @param perm An integer vector of elements in \code{1:m}, all different,
 #' and of size up to \code{m}
@@ -679,71 +672,12 @@ delete_gaps <- function(forest_structure, zetas_list, leaf_list) {
 #'   c(1, 1, 1, 2, 1, 1)
 #' )
 #' leaf_list <- as.list(1:m)
-#' pred_pathway_structured_naive(1:m,forest_structure,
-#' zetas_list, leaf_list, pruning = FALSE)
-#'
-#' pred_pathway_structured_naive(1:m, forest_structure,
-#' zetas_list, leaf_list, pruning = TRUE)
 #'
 #' pred_pathway_structured(1:m, forest_structure,
 #' zetas_list, leaf_list, pruning = FALSE)
 #'
 #' pred_pathway_structured(1:m, forest_structure,
 #' zetas_list, leaf_list, pruning = TRUE)
-
-#' @rdname pred_pathway_structured
-#' @export
-pred_pathway_structured_naive <- function(
-  perm,
-  forest_structure,
-  zetas_list,
-  leaf_list,
-  pruning = FALSE,
-  delete_gaps = FALSE
-) {
-  vstars <- numeric(length(perm))
-
-  # the naive version doesn't need a proper completion of the
-  # forest structure because pred_subset_structured
-  # implicitly completes, and for the same reason
-  # it is allowed to prune leaves
-
-  if (pruning) {
-    pruned <- pruning(
-      forest_structure,
-      zetas_list,
-      leaf_list,
-      prune_leafs = TRUE,
-      delete_gaps = delete_gaps
-    )
-    forest_structure <- pruned$forest_structure
-    zetas_list <- pruned$zetas_list
-    m <- length(unlist(leaf_list))
-    if (length(perm) == m) {
-      # means that the last bound to compute
-      # is V^*({1, ..., m}),
-      # but the pruning already computed
-      # V^*({1, ..., m}) as a by-product so we
-      # might as well use it:
-      vstars[m] <- pruned$v_star_all
-      perm <- perm[-m]
-    }
-  }
-
-  S <- numeric(0)
-  j <- 0
-  for (t in perm) {
-    j <- j + 1
-    S <- c(S, t)
-    vstars[j] <- pred_subset_structured(
-      S,
-      forest_structure,
-      zetas_list,
-      leaf_list
-    )
-  }
-  return(vstars)
-}
 
 #' @rdname pred_pathway_structured
 #' @export

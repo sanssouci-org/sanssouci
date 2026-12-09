@@ -68,7 +68,7 @@ gauss_bloc <- function(barmu, len) {
 #' K1 <- floor(m / (s * 4))
 #' d <- 1
 #' barmu <- 4
-#' dd <- dyadic_from_window_size(m, s, method = 2)
+#' dd <- dyadic_from_window_size(m, s, flavor = 2)
 #' leaf_list <- dd$leaf_list
 #' mu_const <- gen_mu_leaves(
 #'   m = m, K1 = K1, d = d, grouped = FALSE,
@@ -109,10 +109,6 @@ gen_mu_leaves <- function(m, K1, d, grouped, setting, barmu, leaf_list) {
       },
       gauss = {
         gauss_bloc(barmu, m1loc)
-        # [code] gauss_bloc(barmu, length_leaf)[signal]
-        # old code, broken because
-        # that way the signal doesn't have mean barmu
-        # but lesser mean as soon as d<1
       },
       poisson = {
         rpois(m1loc, 999 * barmu / 1000) + barmu / 1000
@@ -135,12 +131,13 @@ gen_mu_leaves <- function(m, K1, d, grouped, setting, barmu, leaf_list) {
 #' @export
 #' @importFrom stats pnorm
 #' @examples
+#'
 #' m <- 100
 #' s <- 10
 #' K1 <- floor(m / (s * 4))
 #' d <- 1
 #' barmu <- 4
-#' dd <- dyadic_from_window_size(m, s, method = 2)
+#' dd <- dyadic_from_window_size(m, s, flavor = 2)
 #' leaf_list <- dd$leaf_list
 #' mu <- gen_mu_leaves(
 #'   m = m, K1 = K1, d = d, grouped = FALSE,

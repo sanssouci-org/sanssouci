@@ -81,11 +81,11 @@ data(expr_ALL, package = "sanssouci.data")
 groups <- ifelse(colnames(expr_ALL) == "NEG", 0, 1)
 a <- SansSouci(Y = expr_ALL, groups = groups)
 
-res <- fit(a, B = 100, alpha = 0.1)
+res <- fit(a, B = 10, alpha = 0.1)
 fold_changes <- get_fold_changes(res)
 p_values <- get_p_values(res)
 thr <- thresholds(res)
-volcano_plot(
+res <- volcano_plot(
   x = fold_changes[1, ], p_values = p_values[1, ], thr = thr,
   q = 0.2, r = 0.2, ylim = c(0, 4), feature_label = "gene"
 )
