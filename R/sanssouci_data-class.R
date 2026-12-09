@@ -71,7 +71,7 @@ new_sanssouci_data <- function(Y = NULL,
                                truth = NULL) {
   # first check: not all NULL
   if (is.null(Y) && is.null(p_values) && is.null(X) && is.null(contrast) &&
-      is.null(struct)) {
+        is.null(struct)) {
     stop(
       "At least one of 'Y', 'p_values', 'X', 'contrast', 'struct' ",
       "should be provided"
@@ -82,12 +82,12 @@ new_sanssouci_data <- function(Y = NULL,
   estimates <- NULL
   groups <- NULL
   contrast_name <- NULL
-  D = NULL
-  L = 1
-  n_hypotheses = NULL
-  n_obs = NULL
-  P = NULL
-  type = NULL
+  D <- NULL
+  L <- 1
+  n_hypotheses <- NULL
+  n_obs <- NULL
+  P <- NULL
+  type <- NULL
 
   if (is.null(struct)) {
     n_obs <- ncol(Y)
@@ -101,13 +101,15 @@ new_sanssouci_data <- function(Y = NULL,
         stop("'p_values' should be provided if 'Y' is NULL")
       }
       if (!is.null(X) || !is.null(contrast) || !is.null(test_fun)) {
-        message("If 'Y' is not provided, 'X', 'contrast' and 'test_fun'",
-                " cannot be used")
+        message(
+          "If 'Y' is not provided, 'X', 'contrast' and 'test_fun'",
+          " cannot be used"
+        )
       }
-      D = length(p_values)
-      L = 1
-      n_hypotheses = D * L
-      fun_name = NULL
+      D <- length(p_values)
+      L <- 1
+      n_hypotheses <- D * L
+      fun_name <- NULL
     } else { ## Y is not null
 
       if (is.null(X)) {
@@ -211,7 +213,7 @@ new_sanssouci_data <- function(Y = NULL,
       rownames(p_values) <- contrast_name
       estimates <- res_test$estimate # foldchange info
       if (!is.null(estimates)) {
-        if(is.vector(estimates)) {
+        if (is.vector(estimates)) {
           estimates <- matrix(estimates, nrow = 1)
         }
         rownames(estimates) <- contrast_name
@@ -223,7 +225,7 @@ new_sanssouci_data <- function(Y = NULL,
       stop("Argument 'p_values' cannot be NULL if 'struct' is not NULL")
     }
     if (!is.null(Y) || !is.null(X) || !is.null(contrast) ||
-        !is.null(test_fun)) {
+          !is.null(test_fun)) {
       warning(
         "Arguments 'Y', 'X', 'contrast', 'test_fun' not used ",
         "if 'struct' is not NULL"
@@ -234,7 +236,7 @@ new_sanssouci_data <- function(Y = NULL,
     n_hypotheses <- length(p_values)
 
     ## NEEDED! DON'T REMOVE!
-    fun_name = NULL
+    fun_name <- NULL
   }
   if (!is.null(truth)) {
     all_0 <- identical(truth, rep(0, nrow(Y)))
@@ -484,18 +486,18 @@ fit.sanssouci_data <- function(object, alpha,
   setting <- match.arg(setting)
   if (setting == "kFWER") {
     ref_fam <- fit_kfwer(object,
-                         alpha = alpha, method = method,
-                         adapt = adapt, step_down = step_down, ...
+      alpha = alpha, method = method,
+      adapt = adapt, step_down = step_down, ...
     )
   } else if (setting == "structured") {
     ref_fam <- fit_structured(object,
-                              alpha = alpha, method = method,
-                              adapt = adapt, step_down = step_down, ...
+      alpha = alpha, method = method,
+      adapt = adapt, step_down = step_down, ...
     )
   } else if (setting == "level sets") {
     ref_fam <- fit_structured(object,
-                              alpha = alpha, method = method,
-                              step_down = step_down, ...
+      alpha = alpha, method = method,
+      step_down = step_down, ...
     )
   }
   return(ref_fam)
