@@ -121,31 +121,41 @@ export(t_linear)
 export(test_by_randomization)
 export(thresholds)
 export(volcano_plot)
-importFrom(Matrix,Matrix)
-importFrom(Matrix,isSymmetric)
-importFrom(Matrix,t)
+importFrom(Matrix,
+  Matrix,
+  isSymmetric,
+  t
+)
 importFrom(generics,fit)
-importFrom(graphics,abline)
-importFrom(graphics,legend)
-importFrom(graphics,rect)
-importFrom(graphics,title)
-importFrom(matrixStats,colMins)
-importFrom(matrixStats,rowMedians)
-importFrom(matrixStats,rowRanks)
-importFrom(matrixStats,rowTabulates)
+importFrom(graphics,
+  abline,
+  legend,
+  rect,
+  title
+)
+importFrom(matrixStats,
+  colMins,
+  rowMedians,
+  rowRanks,
+  rowTabulates
+)
 importFrom(matrixTests,row_cor_pearson)
-importFrom(rlang,.data)
-importFrom(rlang,is_missing)
-importFrom(rlang,missing_arg)
-importFrom(stats,dbinom)
-importFrom(stats,p.adjust)
-importFrom(stats,pbeta)
-importFrom(stats,pbinom)
-importFrom(stats,pnorm)
-importFrom(stats,predict)
-importFrom(stats,pt)
-importFrom(stats,qbeta)
-importFrom(stats,rbinom)
-importFrom(stats,rnorm)
-importFrom(stats,rpois)
+importFrom(rlang,
+  .data,
+  is_missing,
+  missing_arg
+)
+importFrom(stats,
+  dbinom,
+  p.adjust,
+  pbeta,
+  pbinom,
+  pnorm,
+  predict,
+  pt,
+  qbeta,
+  rbinom,
+  rnorm,
+  rpois
+)
 importFrom(utils,str)
