@@ -1,6 +1,6 @@
 Package: sanssouci
 Version: 0.18.0
-Date: 2026-11-26
+Date: 2026-12-09
 Title: Post Hoc Multiple Testing Inference
 Authors@R: c(person("Pierre", "Neuvial", role=c("aut", "cre"),
                  email="pierre.neuvial@math.univ-toulouse.fr",
