@@ -54,7 +54,7 @@ row_z_tests <- function(mat, groups, alternative) {
     "greater" = pnorm(statistics, lower.tail = FALSE),
     "less" = pnorm(statistics, lower.tail = TRUE)
   )
-  if(is.vector(groups)){
+  if (is.vector(groups)) {
     statistics <- as.vector(statistics)
     p_values <- as.vector(p_values)
   }

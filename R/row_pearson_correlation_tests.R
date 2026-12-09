@@ -42,7 +42,8 @@
 #' ))
 #' str(fwt)
 #'
-row_pearson_correlation_tests <- function(X, groups, alternative = "two.sided") {
+row_pearson_correlation_tests <- function(X, groups,
+                                          alternative = "two.sided") {
   if (is.null(dim(groups))) {
     r <- row_cor_pearson(X, groups, alternative = alternative)
     r$p_value <- r$pvalue

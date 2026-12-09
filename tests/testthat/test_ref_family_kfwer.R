@@ -76,8 +76,8 @@ test_that("'fit_kfwer' with Simes resets template and K", {
   obj <- make_cont_obj()
   expect_message(
     res <- fit_kfwer(obj,
-                     alpha = 0.1, method = "Simes",
-                     template = "Beta"
+      alpha = 0.1, method = "Simes",
+      template = "Beta"
     ),
     "With method = 'Simes', template is set to 'Simes'"
   )
@@ -133,8 +133,8 @@ test_that("'fit_kfwer' messages when p_cdfs is given for other methods", {
   obj <- make_cont_obj()
   expect_message(
     res <- fit_kfwer(obj,
-                     alpha = 0.1, method = "Simes",
-                     p_cdfs = list(function(x) x)
+      alpha = 0.1, method = "Simes",
+      p_cdfs = list(function(x) x)
     ),
     "'p_cdfs' only used for method 'Heterogeneous Simes'"
   )
@@ -177,8 +177,8 @@ test_that("'fit_kfwer' rejects the 'Notip' template", {
   obj <- make_cont_obj()
   expect_error(
     fit_kfwer(obj,
-              alpha = 0.1, method = "lambda-calibration",
-              template = "Notip"
+      alpha = 0.1, method = "lambda-calibration",
+      template = "Notip"
     ),
     "'Notip' template is not currently implemented"
   )
@@ -206,7 +206,10 @@ test_that("'fit_kfwer' with 'lambda-calibration' and positive n_permutations", {
   set.seed(20262002)
   null_groups <- replicate(n_permutations, sample(obj$groups))
   p0 <- get_test_fun(obj)(get_y(obj), null_groups, alternative = "two.sided")
-  cal <- calibrate0(p0 = p0$p_value, m = m, alpha = 0.1, family = "Simes", K = 5)
+  cal <- calibrate0(
+    p0 = p0$p_value, m = m, alpha = 0.1,
+    family = "Simes", K = 5
+  )
 
   expect_identical(res$lambda, cal$lambda)
   expect_identical(res$thr, cal$thr)
@@ -255,8 +258,8 @@ test_that("'fit_kfwer' with the Oracle template requires truth", {
   obj <- make_cont_obj()
   expect_error(
     fit_kfwer(obj,
-              alpha = 0.1, method = "lambda-calibration",
-              template = "Oracle"
+      alpha = 0.1, method = "lambda-calibration",
+      template = "Oracle"
     ),
     "Please provide truth in new_sanssouci_data"
   )
@@ -291,7 +294,10 @@ test_that("'fit_kfwer' calibrates for each test type", {
   set.seed(20262002)
   null_groups <- replicate(5, sample(groups))
   p0 <- get_test_fun(obj)(get_y(obj), null_groups, alternative = "two.sided")
-  cal <- calibrate0(p0 = p0$p_value, m = m, alpha = 0.1, family = "Simes", K = 5)
+  cal <- calibrate0(
+    p0 = p0$p_value, m = m, alpha = 0.1,
+    family = "Simes", K = 5
+  )
   expect_identical(res$lambda, cal$lambda)
   expect_identical(res$thr, cal$thr)
 
@@ -311,7 +317,10 @@ test_that("'fit_kfwer' calibrates for each test type", {
     rbinom(n, 1, 0.5) * 2 - 1
   )
   p0 <- get_test_fun(obj)(get_y(obj), null_groups, alternative = "two.sided")
-  cal <- calibrate0(p0 = p0$p_value, m = m, alpha = 0.1, family = "Simes", K = 5)
+  cal <- calibrate0(
+    p0 = p0$p_value, m = m, alpha = 0.1,
+    family = "Simes", K = 5
+  )
   expect_identical(res$lambda, cal$lambda)
   expect_identical(res$thr, cal$thr)
 
@@ -329,18 +338,21 @@ test_that("'fit_kfwer' calibrates for each test type", {
   set.seed(20262002)
   null_groups <- replicate(5, sample(groups))
   p0 <- get_test_fun(obj)(get_y(obj), null_groups, alternative = "two.sided")
-  cal <- calibrate0(p0 = p0$p_value, m = m, alpha = 0.1, family = "Simes", K = 5)
+  cal <- calibrate0(
+    p0 = p0$p_value, m = m, alpha = 0.1,
+    family = "Simes", K = 5
+  )
   expect_identical(res$lambda, cal$lambda)
   expect_identical(res$thr, cal$thr)
 
   ## linear model case
   p <- 2
   D <- m / p
-  Xm <- matrix(0, nrow = p, ncol = n)
-  Xm[1, ] <- 1
-  Xm[-1, ] <- runif(n, 0, 3)
+  x_matrix <- matrix(0, nrow = p, ncol = n)
+  x_matrix[1, ] <- 1
+  x_matrix[-1, ] <- runif(n, 0, 3)
   eps <- matrix(rnorm(n * D), nrow = D, ncol = n)
-  obj <- new_sanssouci_data(Y = eps, X = t(Xm), contrast = diag(p))
+  obj <- new_sanssouci_data(Y = eps, X = t(x_matrix), contrast = diag(p))
 
   set.seed(20262002)
   res <- fit_kfwer(
@@ -355,10 +367,15 @@ test_that("'fit_kfwer' calibrates for each test type", {
     5,
     sample(1:n, n, replace = TRUE)
   )
-  p0 <- get_test_fun(obj)(get_y(obj),
-                          groups = null_groups,
-                          alternative = "two.sided")
-  cal <- calibrate0(p0 = p0$p_value, m = m, alpha = 0.1, family = "Simes", K = 5)
+  p0 <- get_test_fun(obj)(
+    get_y(obj),
+    groups = null_groups,
+    alternative = "two.sided"
+  )
+  cal <- calibrate0(
+    p0 = p0$p_value, m = m, alpha = 0.1,
+    family = "Simes", K = 5
+  )
   expect_identical(res$lambda, cal$lambda)
   expect_identical(res$thr, cal$thr)
 })
@@ -372,32 +389,33 @@ test_that("fit_kfwer' return error with wrong parameters", {
   expect_error(fit_kfwer(ssd_obj, alpha = 0.1, step_down = "tartampion"))
   expect_error(
     fit_kfwer(ssd_obj,
-              alpha = 0.1, method = "lambda-calibration",
-              n_permutations = "tartampion"
+      alpha = 0.1, method = "lambda-calibration",
+      n_permutations = "tartampion"
     ),
     "n_permutations must be a positive integer"
   )
   expect_error(
     fit_kfwer(ssd_obj,
-              alpha = 0.1, method = "lambda-calibration",
-              n_permutations = -1
+      alpha = 0.1, method = "lambda-calibration",
+      n_permutations = -1
     ),
     "n_permutations must be a positive integer"
   )
   expect_error(fit_kfwer(ssd_obj,
-                         alpha = 0.1, method = "lambda-calibration",
-                         K = "tartampion", n_permutations = 2
+    alpha = 0.1, method = "lambda-calibration",
+    K = "tartampion", n_permutations = 2
   ))
   expect_error(fit_kfwer(ssd_obj,
-                         alpha = 0.1, method = "lambda-calibration",
-                         n_permutations = 10,
-                         K = -1
+    alpha = 0.1, method = "lambda-calibration",
+    n_permutations = 10,
+    K = -1
   ))
-  expect_message(res <- fit_kfwer(ssd_obj,
-                                  alpha = 0.1,
-                                  method = "lambda-calibration",
-                                  n_permutations = 10,
-                                  K = get_n_hyp(ssd_obj) + 10
+  expect_message(res <- fit_kfwer(
+    ssd_obj,
+    alpha = 0.1,
+    method = "lambda-calibration",
+    n_permutations = 10,
+    K = get_n_hyp(ssd_obj) + 10
   ))
 })
 
@@ -446,8 +464,10 @@ test_that("'volcano_plot.sanssouci_data' rejects ref_family_kfwer", {
   n <- 132
   set.seed(20262006)
   Y <- matrix(rnorm(m * n), nrow = m)
-  obj <- new_sanssouci_data(Y = Y,
-                            X = sample(c(0, 1), n, replace = TRUE))
+  obj <- new_sanssouci_data(
+    Y = Y,
+    X = sample(c(0, 1), n, replace = TRUE)
+  )
 
   expect_error(
     volcano_plot(x = obj, ref_family_kfwer_obj = "a"),
@@ -474,16 +494,18 @@ test_that("'volcano_plot.ref_family_kfwer' works on a linear model contrast", {
   n <- 132
   D <- m / p
   set.seed(20262007)
-  Xm <- matrix(0, nrow = p, ncol = n)
-  Xm[1, ] <- 1
-  Xm[-1, ] <- runif(n, 0, 3)
+  x_matrix <- matrix(0, nrow = p, ncol = n)
+  x_matrix[1, ] <- 1
+  x_matrix[-1, ] <- runif(n, 0, 3)
   eps <- matrix(rnorm(n * D), nrow = D, ncol = n)
   C <- diag(p)
   rownames(C) <- c("beta_0", "beta_1")
-  obj <- new_sanssouci_data(Y = eps, X = t(Xm), contrast = C)
+  obj <- new_sanssouci_data(Y = eps, X = t(x_matrix), contrast = C)
   res <- fit_kfwer(obj, alpha = 0.1, method = "Simes")
 
-  vp <- volcano_plot(x = obj, ref_family_kfwer_obj = res,
-                     contrast_name = "beta_0")
+  vp <- volcano_plot(
+    x = obj, ref_family_kfwer_obj = res,
+    contrast_name = "beta_0"
+  )
   expect_s3_class(vp, "ggplot")
 })

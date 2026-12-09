@@ -1,12 +1,12 @@
 context("sanssouci_data class")
+library(testthat)
 
 test_sanssouci_data_class <- function(obj,
                                       Y, groups_to_permute,
                                       X, m = nrow(Y), n = ncol(Y),
                                       type, contrast_name,
                                       test_fun_name, test_fun,
-                                      test_fc = FALSE, C = NULL
-){
+                                      test_fc = FALSE, C = NULL) {
   expect_s3_class(obj, "sanssouci_data")
 
   expected_names <- c(
@@ -24,7 +24,7 @@ test_sanssouci_data_class <- function(obj,
   expect_equal(get_test_type(obj), type)
   expect_identical(obj$contrast_name, contrast_name)
   expect_identical(obj$test_fun_name, test_fun_name)
-  if(test_fun_name != "row_lm_test"){
+  if (test_fun_name != "row_lm_test") {
     expect_identical(get_test_fun(obj), test_fun)
   }
 
@@ -33,17 +33,19 @@ test_sanssouci_data_class <- function(obj,
   p_values <- get_p_values(obj)
   expect_equal(dim(p_values), c(obj$n_contrasts, obj$n_dimensions))
   expect_identical(rownames(p_values), contrast_name)
-  if(test_fc){
+  if (test_fc) {
     estimates <- get_fold_changes(obj)
     expect_equal(dim(estimates), c(obj$n_contrasts, obj$n_dimensions))
     expect_identical(rownames(estimates), contrast_name)
   }
 
   ## the stored p-values coincide with a direct computation
-  if(test_fun_name == "row_lm_test"){
-    direct <- test_fun(Y, groups = groups_to_permute, X = X, C = C,
-                       alternative = "two.sided")$p_value
-  }else {
+  if (test_fun_name == "row_lm_test") {
+    direct <- test_fun(Y,
+      groups = groups_to_permute, X = X, C = C,
+      alternative = "two.sided"
+    )$p_value
+  } else {
     direct <- test_fun(Y, X, alternative = "two.sided")$p_value
   }
   expect_equal(unname(as.vector(p_values)), unname(as.vector(direct)))
@@ -53,14 +55,22 @@ test_sanssouci_data_class <- function(obj,
 test_that("Constructor rejects calls with no input", {
   expect_error(
     new_sanssouci_data(),
-    "At least one of 'Y', 'p_values', 'X', 'contrast', 'struct' should be provided"
+    paste("At least one of 'Y', 'p_values', 'X', 'contrast',",
+      "'struct' should be provided",
+      sep = " "
+    )
   )
 
-  expect_error(new_sanssouci_data(X = 1),
-               "'p_values' should be provided if 'Y' is NULL")
-  expect_message(new_sanssouci_data(p_values = runif(10), X = 1),
-                 paste("If 'Y' is not provided, 'X', 'contrast' and 'test_fun'",
-                       "cannot be used")
+  expect_error(
+    new_sanssouci_data(X = 1),
+    "'p_values' should be provided if 'Y' is NULL"
+  )
+  expect_message(
+    new_sanssouci_data(p_values = runif(10), X = 1),
+    paste(
+      "If 'Y' is not provided, 'X', 'contrast' and 'test_fun'",
+      "cannot be used"
+    )
   )
 })
 
@@ -113,13 +123,14 @@ test_that("Correctness of the constructor in the continuous case", {
 
   obj <- new_sanssouci_data(Y = Y, X = var_qual)
 
-  test_sanssouci_data_class(obj = obj, Y = Y, groups_to_permute = var_qual,
-                            X = var_qual, m = nrow(Y), n = ncol(Y),
-                            type = "Continuous case, correlation test",
-                            contrast_name = "Correlation test",
-                            test_fun_name = "row_pearson_correlation_tests",
-                            test_fun = row_pearson_correlation_tests,
-                            test_fc = TRUE
+  test_sanssouci_data_class(
+    obj = obj, Y = Y, groups_to_permute = var_qual,
+    X = var_qual, m = nrow(Y), n = ncol(Y),
+    type = "Continuous case, correlation test",
+    contrast_name = "Correlation test",
+    test_fun_name = "row_pearson_correlation_tests",
+    test_fun = row_pearson_correlation_tests,
+    test_fc = TRUE
   )
 
   ## slots for the linear model are NULL
@@ -143,13 +154,14 @@ test_that("Constructor warns when p_values are provided along Y", {
   obj <- suppressWarnings(
     new_sanssouci_data(Y = Y, X = var_qual, p_values = already_pval)
   )
-  test_sanssouci_data_class(obj = obj, Y = Y, groups_to_permute = var_qual,
-                            X = var_qual, m = nrow(Y), n = ncol(Y),
-                            type = "Continuous case, correlation test",
-                            contrast_name = "Correlation test",
-                            test_fun_name = "row_pearson_correlation_tests",
-                            test_fun = row_pearson_correlation_tests,
-                            test_fc = TRUE
+  test_sanssouci_data_class(
+    obj = obj, Y = Y, groups_to_permute = var_qual,
+    X = var_qual, m = nrow(Y), n = ncol(Y),
+    type = "Continuous case, correlation test",
+    contrast_name = "Correlation test",
+    test_fun_name = "row_pearson_correlation_tests",
+    test_fun = row_pearson_correlation_tests,
+    test_fc = TRUE
   )
 
   ## Y-based p-values are used, not the provided ones
@@ -170,13 +182,14 @@ test_that("Constructor messages when X is missing (one-sample case)", {
   obj <- suppressMessages(
     new_sanssouci_data(Y = Y)
   )
-  test_sanssouci_data_class(obj = obj, Y = Y, groups_to_permute = rep(1, n),
-                            X = rep(1, n), m = m, n = n,
-                            type = "1 sample",
-                            contrast_name = "One sample test",
-                            test_fun_name = "row_z_tests",
-                            test_fun = row_z_tests,
-                            test_fc = FALSE
+  test_sanssouci_data_class(
+    obj = obj, Y = Y, groups_to_permute = rep(1, n),
+    X = rep(1, n), m = m, n = n,
+    type = "1 sample",
+    contrast_name = "One sample test",
+    test_fun_name = "row_z_tests",
+    test_fun = row_z_tests,
+    test_fc = FALSE
   )
 })
 
@@ -192,13 +205,14 @@ test_that("Constructor messages about ties in the continuous case", {
     "Ties were detected in the grouping variable"
   )
 
-  test_sanssouci_data_class(obj = obj, Y = Y, groups_to_permute = groups,
-                            X = groups, m = m, n = n,
-                            type = "Continuous case, correlation test",
-                            contrast_name = "Correlation test",
-                            test_fun_name = "row_pearson_correlation_tests",
-                            test_fun = row_pearson_correlation_tests,
-                            test_fc = TRUE
+  test_sanssouci_data_class(
+    obj = obj, Y = Y, groups_to_permute = groups,
+    X = groups, m = m, n = n,
+    type = "Continuous case, correlation test",
+    contrast_name = "Correlation test",
+    test_fun_name = "row_pearson_correlation_tests",
+    test_fun = row_pearson_correlation_tests,
+    test_fc = TRUE
   )
 })
 
@@ -244,18 +258,19 @@ test_that("Correctness of the constructor in the linear model case", {
 
   obj <- new_sanssouci_data(Y = Y, X = t(X), contrast = C)
 
-  test_sanssouci_data_class(obj = obj, Y = Y,
-                            groups_to_permute = matrix(1:n, ncol = 1),
-                            X = t(X), m = m, n = n,
-                            type = "linear model",
-                            contrast_name = c("contrast 1", "contrast 2"),
-                            test_fun_name = "row_lm_test",
-                            test_fun = row_lm_test,
-                            test_fc = TRUE, C = C
+  test_sanssouci_data_class(
+    obj = obj, Y = Y,
+    groups_to_permute = matrix(1:n, ncol = 1),
+    X = t(X), m = m, n = n,
+    type = "linear model",
+    contrast_name = c("contrast 1", "contrast 2"),
+    test_fun_name = "row_lm_test",
+    test_fun = row_lm_test,
+    test_fc = TRUE, C = C
   )
 })
 
-test_that("Constructor keeps user-provided contrast names in the linear model", {
+test_that("Constructor keeps user-provided contrast names in the LM", {
   m <- 54
   n <- 132
   p <- L <- 2
@@ -324,25 +339,32 @@ test_that("Constructor validates 'truth'", {
 ## TODO-GD TODO-NEC TODO-PN : make unit test in struct case
 test_that("Constructor with struct requires p-values", {
   expect_error(
-    new_sanssouci_data(struct = list(forest_structure = list(1:4),
-                                     leaf_list = list(1:4))),
+    new_sanssouci_data(struct = list(
+      forest_structure = list(1:4),
+      leaf_list = list(1:4)
+    )),
     "Argument 'p_values' cannot be NULL if 'struct' is not NULL"
   )
 
-  struct <- list(forest_structure = list(1:4),
-                 leaf_list = list(1:4))
+  struct <- list(
+    forest_structure = list(1:4),
+    leaf_list = list(1:4)
+  )
   p_values <- runif(1:10)
 
   expect_warning(
-    obj <- new_sanssouci_data(struct = struct,
-                       p_values = p_values, Y = 1),
-    paste("Arguments 'Y', 'X', 'contrast', 'test_fun' not used if 'struct' is",
-          "not NULL")
+    obj <- new_sanssouci_data(
+      struct = struct,
+      p_values = p_values, Y = 1
+    ),
+    paste(
+      "Arguments 'Y', 'X', 'contrast', 'test_fun' not used if 'struct' is",
+      "not NULL"
+    )
   )
 
   expect_identical(get_struct(obj), struct)
   expect_identical(get_p_values(obj), p_values)
-
 })
 
 ## make unit test in two sample case (using by default welch and
@@ -356,27 +378,29 @@ test_that("Correctness of the constructor in the two sample case", {
 
   obj <- new_sanssouci_data(Y = Y, X = groups)
 
-  test_sanssouci_data_class(obj = obj, Y = Y,
-                            groups_to_permute = groups,
-                            X = groups, m = m, n = n,
-                            type = "2 samples",
-                            contrast_name = c("Group 1 vs group 0"),
-                            test_fun_name = "row_welch_tests",
-                            test_fun = row_welch_tests,
-                            test_fc = TRUE
+  test_sanssouci_data_class(
+    obj = obj, Y = Y,
+    groups_to_permute = groups,
+    X = groups, m = m, n = n,
+    type = "2 samples",
+    contrast_name = c("Group 1 vs group 0"),
+    test_fun_name = "row_welch_tests",
+    test_fun = row_welch_tests,
+    test_fc = TRUE
   )
 
   ## test with wilcoxon -> test input
   obj <- new_sanssouci_data(Y = Y, X = groups, test_fun = row_wilcoxon_tests)
 
-  test_sanssouci_data_class(obj = obj, Y = Y,
-                            groups_to_permute = groups,
-                            X = groups, m = m, n = n,
-                            type = "2 samples",
-                            contrast_name = c("Group 1 vs group 0"),
-                            test_fun_name = "row_wilcoxon_tests",
-                            test_fun = row_wilcoxon_tests,
-                            test_fc = TRUE
+  test_sanssouci_data_class(
+    obj = obj, Y = Y,
+    groups_to_permute = groups,
+    X = groups, m = m, n = n,
+    type = "2 samples",
+    contrast_name = c("Group 1 vs group 0"),
+    test_fun_name = "row_wilcoxon_tests",
+    test_fun = row_wilcoxon_tests,
+    test_fc = TRUE
   )
 })
 
@@ -385,13 +409,12 @@ test_that("Error in test function -> to be improved", {
   n <- 132
   set.seed(20261130)
   Y <- matrix(rnorm(m * n), nrow = m)
-  groups <- sample(0:1, n-10, replace = TRUE)
+  groups <- sample(0:1, n - 10, replace = TRUE)
 
   ## expect X and Y same number of observation
   expect_error(obj <- new_sanssouci_data(Y = Y, test_fun = t.test))
 
   ## expect
-
 })
 
 
@@ -413,7 +436,8 @@ test_that("Print method outputs a summary of the object", {
   expect_match(out, "row_pearson_correlation_tests")
 
   out_verbose <- paste(capture.output(print(obj, verbose = TRUE)),
-                       collapse = "\n")
+    collapse = "\n"
+  )
   expect_match(out_verbose, "Data:")
 
   obj_truth <- new_sanssouci_data(Y = Y, X = groups, truth = rbinom(m, 1, 0.5))
@@ -479,12 +503,18 @@ test_that("'fit' invalidates alpha", {
   groups <- rnorm(n)
   obj <- new_sanssouci_data(Y = Y, X = groups)
 
-  expect_error(fit(obj, alpha = -0.1),
-               "Argument 'alpha' should be a numeric value in \\[0,1\\]")
-  expect_error(fit(obj, alpha = 1.5),
-               "Argument 'alpha' should be a numeric value in \\[0,1\\]")
-  expect_error(fit(obj, alpha = "alpha"),
-               "Argument 'alpha' should be a numeric value in \\[0,1\\]")
+  expect_error(
+    fit(obj, alpha = -0.1),
+    "Argument 'alpha' should be a numeric value in \\[0,1\\]"
+  )
+  expect_error(
+    fit(obj, alpha = 1.5),
+    "Argument 'alpha' should be a numeric value in \\[0,1\\]"
+  )
+  expect_error(
+    fit(obj, alpha = "alpha"),
+    "Argument 'alpha' should be a numeric value in \\[0,1\\]"
+  )
 })
 
 test_that("'fit' returns a ref_family_kfwer object in the kFWER setting", {
@@ -502,8 +532,10 @@ test_that("'fit' returns a ref_family_kfwer object in the kFWER setting", {
   expect_identical(res$parameters$method, "Simes")
   expect_identical(get_p_values(obj), get_p_values(res))
 
-  expect_identical(res,
-                   fit_kfwer(obj, alpha = 0.1, method = "Simes"))
+  expect_identical(
+    res,
+    fit_kfwer(obj, alpha = 0.1, method = "Simes")
+  )
 })
 
 test_that("'structured' return ref_family_struct", {
@@ -517,12 +549,18 @@ test_that("'structured' return ref_family_struct", {
 
   ## fit_structured currently falls back to the kFWER implementation
   ## and inherits its 'method' list, so 'trivial' is rejected by match.arg
-  res_fit_str <- fit(obj, alpha = 0.1, setting = "structured",
-               method = "trivial", adapt = FALSE)
+  res_fit_str <- fit(obj,
+    alpha = 0.1, setting = "structured",
+    method = "trivial", adapt = FALSE
+  )
 
-  expect_identical(res_fit_str,
-                   fit_structured(obj, alpha = 0.1, method = "trivial",
-                                  adapt = FALSE))
+  expect_identical(
+    res_fit_str,
+    fit_structured(obj,
+      alpha = 0.1, method = "trivial",
+      adapt = FALSE
+    )
+  )
 })
 
 test_that("'fit_levelsets' are not available yet", {
@@ -542,5 +580,3 @@ test_that("'fit_levelsets' are not available yet", {
     "not currently available"
   )
 })
-
-

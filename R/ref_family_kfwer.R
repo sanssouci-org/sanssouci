@@ -241,7 +241,7 @@ fit_kfwer.sanssouci_data <- function(object,
       )
     }
     if (!is.numeric(n_permutations) ||
-      (is.numeric(n_permutations) && n_permutations < 0)) {
+          (is.numeric(n_permutations) && n_permutations < 0)) {
       stop("n_permutations must be a positive integer")
     }
 
@@ -418,7 +418,7 @@ volcano_plot.sanssouci_data <- function(
     stop("Can't do a volcano plot for one-sample tests!")
   }
 
-  if(!inherits(ref_family_kfwer_obj, "ref_family_kfwer")){
+  if (!inherits(ref_family_kfwer_obj, "ref_family_kfwer")) {
     stop("'ref_family_kfwer_obj' must be a 'ref_family_kfwer' object.")
   }
 
@@ -433,7 +433,7 @@ volcano_plot.sanssouci_data <- function(
   fold_changes <- get_fold_changes(sanssouci_data)[contrast_name, ]
   p_values <- get_p_values(sanssouci_data)[contrast_name, ]
 
-  if(is.null(fold_changes)){
+  if (is.null(fold_changes)) {
     stop("'x' must
          provides a Fold Change vector contains in x$estimate.")
   }

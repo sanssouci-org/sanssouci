@@ -10,12 +10,12 @@
 #' @export
 #'
 new_ref_family_levelsets <- function(
-    struct,
-    zetas_list,
-    alpha,
-    method = c("Simes", "DKWM", "Bretagnolle", "KR", "Wellner"),
-    step_down = FALSE,
-    ...
+  struct,
+  zetas_list,
+  alpha,
+  method = c("Simes", "DKWM", "Bretagnolle", "KR", "Wellner"),
+  step_down = FALSE,
+  ...
 ) {
   method <- match.arg(method)
 }
@@ -33,12 +33,12 @@ fit_levelsets <- function(object, alpha, method, ...) UseMethod("fit_levelsets")
 #' @export
 
 fit_levelsets.sanssouci_data <- function(
-    object,
-    alpha,
-    method = c("Simes", "DKWM", "Bretagnolle", "KR", "Wellner"),
-    adapt = FALSE,
-    step_down = FALSE,
-    ...
+  object,
+  alpha,
+  method = c("Simes", "DKWM", "Bretagnolle", "KR", "Wellner"),
+  adapt = FALSE,
+  step_down = FALSE,
+  ...
 ) {
   method <- match.arg(method)
   stop("Setting 'levelsets' not currently available")

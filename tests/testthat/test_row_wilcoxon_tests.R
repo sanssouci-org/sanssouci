@@ -134,7 +134,8 @@ test_that("row_wilcoxon_tests <=> wilcox.test (several contrasts at a time)", {
   mat_small <- matrix(rnorm(p * n), ncol = n)
   alt <- sample(c("two.sided", "greater", "less"), 1)
   groups_mat <- replicate(10, rbinom(n, 1, 1 / 3))
-  fwt <- row_wilcoxon_tests_v1(mat_small, groups = groups_mat, alternative = alt)
+  fwt <- row_wilcoxon_tests_v1(mat_small, groups = groups_mat,
+                               alternative = alt)
 
   # Ordinary Wilcoxon test (reasonably fast for small number of tests)
   nr <- nrow(mat_small)

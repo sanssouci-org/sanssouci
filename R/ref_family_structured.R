@@ -32,7 +32,8 @@ set_struct.sanssouci_data <- function(
   if (!is.null(forest_structure) && !is.null(leaf_list)) {
     object$struct <- list(
       leaf_list = leaf_list,
-      forest_structure = forest_structure)
+      forest_structure = forest_structure
+    )
   } else if (!is.null(leaf_list)) {
     object$struct <- dyadic_from_leaf_list(leaf_list, flavor)
   } else if (!is.null(s)) {
@@ -73,7 +74,7 @@ new_ref_family_structured <- function(
     parameters = parameters,
     struct = struct,
     zetas_list = zetas_list
-    )
+  )
   obj <- structure(
     obj,
     class = "ref_family_structured"
@@ -83,14 +84,14 @@ new_ref_family_structured <- function(
 
 switch_method_name <- function(method) {
   switch(method,
-         "DKWM" = structured_zeta_dkwm,
-         "HB" = structured_zeta_hb,
-         "kBonf" = structured_zeta_kbonf,
-         "trivial" = structured_zeta_trivial
+    "DKWM" = structured_zeta_dkwm,
+    "HB" = structured_zeta_hb,
+    "kBonf" = structured_zeta_kbonf,
+    "trivial" = structured_zeta_trivial
   )
 }
 
-method_to_function <- function(method){
+method_to_function <- function(method) {
   if (typeof(method) == "list") {
     FUN <- list()
     for (h in seq_along(method)) {
@@ -111,7 +112,9 @@ method_to_function <- function(method){
 #'
 #' @inheritParams fit.sanssouci_data
 #' @export
-fit_structured <- function(object, alpha, method, ...) UseMethod("fit_structured")
+fit_structured <- function(object, alpha, method, ...) {
+  UseMethod("fit_structured")
+}
 
 #' Fit Joint Error Rate with...
 #'
@@ -139,7 +142,8 @@ fit_structured.sanssouci_data <- function(
     alpha,
     step_down = step_down,
     verbose = FALSE,
-    ...)
+    ...
+  )
   new_ref_family_structured(
     struct,
     zetas_list,

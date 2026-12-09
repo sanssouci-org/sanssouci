@@ -55,7 +55,8 @@
 #' mat <- matrix(rnorm(p * n), ncol = n)
 #' groups <- rep(c(0, 1), each = n / 2)
 #'
-#' statistics <- row_wilcoxon_tests(mat, groups = groups, alternative = "two.sided")
+#' statistics <- row_wilcoxon_tests(mat, groups = groups,
+#'                                  alternative = "two.sided")
 #' str(statistics)
 #'
 #' # permutation of class labels

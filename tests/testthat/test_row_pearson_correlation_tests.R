@@ -11,7 +11,8 @@ test_that("row_pearson_correlation_tests <=> cor.test", {
 
   # Ordinary Welch t-test (reasonably fast for small number of tests)
   wt <- apply(mat, 1, FUN = function(x) {
-    tt <- cor.test(x, groups, alternative = alt) ## test stat positive if "1 > 0"
+    ## test stat positive if "1 > 0"
+    tt <- cor.test(x, groups, alternative = alt)
     c(tt$p.value, tt$statistic)
   })
   dwt <- as.data.frame(t(wt))
