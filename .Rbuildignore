@@ -11,6 +11,7 @@ appveyor.yml
 ^README-conf-curve-1.png$
 ^README-volcano-plot-1.png$
 ^README_cache$
+^README_files/
 
 ^resData$
 ^fig$
@@ -22,6 +23,9 @@ appveyor.yml
 ^data/.*\.rds$
 ^nilearn_cache/
 ^vignettes/.*_cache
+^vignettes/.*_files/
+^vignettes/.quarto/
+
 ^inst/shiny-examples/volcano-plot/.*\.rds$
 
 TODO-package.md
@@ -33,5 +37,6 @@ TODO*.txt
 ^pkgdown$
 ^README\.Rmd$
 ^codecov\.yml$
+^.lintr$
 ^\.positai$
 ^\.claude$

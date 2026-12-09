@@ -19,3 +19,19 @@ pluralize <- function(word, n) {
 
   paste0(word, "s")
 }
+
+
+.check_groups <- function(groups, n) {
+  name <- as.character(substitute(groups))
+  if (length(groups) != n) {
+    stop(name, " should be of length ", n, ", not", length(groups))
+  }
+  groups <- as.factor(groups)
+  cats <- levels(groups)
+  if (!identical(cats, c("0", "1")) && length(cats) <= 2) {
+    stop(
+      "'", name,
+      "' should consist only of '0' and '1' or distinct continuous values."
+    )
+  }
+}

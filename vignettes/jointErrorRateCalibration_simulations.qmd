@@ -27,7 +27,7 @@ We start with two-sample tests because we believe they are used more frequently.
 ```{r}
 #| label: library
 library("sanssouci")
-#set.seed(0xBEEF) # for reproducibility
+set.seed(0xBEEF) # for reproducibility
 library("ggplot2")
 ```
 
@@ -111,12 +111,12 @@ confs <- list(Simes = predict(cal0, all = TRUE),
 
 ```{r}
 #| label: plot-conf-env
-plotConfCurve(confs, xmax = 200, legend.title = "Template")
+plot_conf_curve(confs, xmax = 200, legend_title = "Template")
 ```
 
 ## One sample tests
 
-The code is identical, except for the line to generate the observations (where we do not specify a probability of belonging to one of the two populations using the `prob` argument); moreover it is not necessary to specify a vector of categories 'categ' in 'calibrateJER'.
+The code is identical, except for the line to generate the observations (where we do not specify a probability of belonging to one of the two populations using the `prob` argument); moreover it is not necessary to specify a vector of 'groups' in 'calibrateJER'.
 
 ```{r}
 #| label: sim-one-sample
@@ -148,7 +148,7 @@ confs <- list(Simes = predict(cal0, all = TRUE),
 
 ```{r}
 #| label: plot-conf-env-one-sample
-plotConfCurve(confs, legend.title = "Template")
+plot_conf_curve(confs, legend_title = "Template")
 ```
 
 ## Session information
